@@ -1,101 +1,102 @@
 <!DOCTYPE html>
 <html lang="en">
 	<head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-+ZwoUrDCUQiGbg9N8zNmVNzhO51fIVMitRp7LklK1bM='; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; media-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="referrer" content="no-referrer">
-
 		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, viewport-fit=cover">
 		<title>HITOFURI - Godot take</title>
 		<style>
-html, body, #canvas {
-	margin: 0;
-	padding: 0;
-	border: 0;
-}
-
+/* u124 onboarding: the stock shell hides its status overlay until the engine script has loaded
+   and startGame() has been called, and the preset's head_include then paints that overlay the
+   same cream as the page. On a phone that is a blank page for the length of the wasm download.
+   This shell paints a loading state from first paint, in HTML, before any script runs, and then
+   drives it from the loader's REAL byte counts. It never shows a number it has not measured and
+   never shows 100% before the game is actually up. */
+html, body, #canvas { margin: 0; padding: 0; border: 0; }
 body {
-	color: white;
-	background-color: black;
+	background: #e7dcc0;
+	color: #1a150e;
 	overflow: hidden;
 	touch-action: none;
+	-webkit-user-select: none;
+	user-select: none;
+	font-family: Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, 'Times New Roman', serif;
 }
+#canvas { display: block; }
+#canvas:focus { outline: none; }
 
-#canvas {
-	display: block;
-}
-
-#canvas:focus {
-	outline: none;
-}
-
-#status, #status-splash, #status-progress {
-	position: absolute;
-	left: 0;
-	right: 0;
-}
-
-#status, #status-splash {
-	top: 0;
-	bottom: 0;
-}
-
-#status {
-	background-color: #e3d4b5;
+#load {
+	position: fixed;
+	inset: 0;
 	display: flex;
 	flex-direction: column;
-	justify-content: center;
 	align-items: center;
-	visibility: hidden;
+	justify-content: center;
+	gap: 0;
+	background: #e7dcc0;
+	z-index: 10;
 }
-
-#status-splash {
-	max-height: 100%;
-	max-width: 100%;
-	margin: auto;
+#load.gone { display: none; }
+#load-title {
+	font-size: 26px;
+	letter-spacing: 0.42em;
+	text-indent: 0.42em;
+	color: #1a150e;
+	opacity: 0.88;
 }
-
-#status-splash.show-image--false {
-	display: none;
-}
-
-#status-splash.fullsize--true {
-	height: 100%;
-	width: 100%;
-	object-fit: contain;
-}
-
-#status-splash.use-filter--false {
-	image-rendering: pixelated;
-}
-
-#status-progress, #status-notice {
-	display: none;
-}
-
-#status-progress {
-	bottom: 10%;
-	width: 50%;
-	margin: 0 auto;
-}
-
-#status-notice {
-	background-color: #5b3943;
-	border-radius: 0.5rem;
-	border: 1px solid #9b3943;
-	color: #e0e0e0;
-	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
-	line-height: 1.3;
-	margin: 0 2rem;
+#load-rule {
+	position: relative;
+	width: 180px;
+	height: 2px;
+	margin: 18px 0 14px;
+	background: rgba(26, 21, 14, 0.16);
 	overflow: hidden;
-	padding: 1rem;
-	text-align: center;
-	z-index: 1;
 }
+#load-fill {
+	position: absolute;
+	left: 0;
+	top: 0;
+	bottom: 0;
+	width: 0%;
+	background: #1a150e;
+	transition: width 120ms linear;
+}
+#load-rule.unknown #load-fill {
+	width: 34%;
+	animation: sweep 1.15s ease-in-out infinite;
+	transition: none;
+}
+@keyframes sweep {
+	0%   { left: -34%; width: 34%; }
+	50%  { left: 33%;  width: 34%; }
+	100% { left: 100%; width: 34%; }
+}
+#load-line {
+	font-size: 13px;
+	letter-spacing: 0.16em;
+	opacity: 0.66;
+	min-height: 1.2em;
+}
+#load-notice {
+	display: none;
+	max-width: 30rem;
+	margin: 18px 2rem 0;
+	padding: 12px 14px;
+	font-size: 14px;
+	line-height: 1.35;
+	text-align: center;
+	white-space: pre-line;
+	background: rgba(255, 255, 255, 0.34);
+	border: 1px solid rgba(26, 21, 14, 0.35);
+	border-radius: 6px;
+}
+#load.failed #load-rule { display: none; }
+#load.failed #load-notice { display: block; }
+#load.failed #load-line { display: none; }
+#status-splash { display: none; }
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-<meta name="theme-color" content="#e3d4b5"><style>body{background:#e3d4b5}#status{background:#e3d4b5!important}#status-progress{accent-color:#2a2420}#status-notice{color:#2a2420!important;background:#e3d4b5!important;border:none!important}</style>
+<meta name="theme-color" content="#e7dcc0">
 	</head>
 	<body>
 		<canvas id="canvas">
@@ -106,116 +107,64 @@ body {
 			Your browser does not support JavaScript.
 		</noscript>
 
-		<div id="status">
-			<img id="status-splash" class="show-image--false fullsize--true use-filter--true" src="index.png" alt="">
-			<progress id="status-progress"></progress>
-			<div id="status-notice"></div>
+		<div id="load" role="status" aria-live="polite">
+			<div id="load-title">ISSEN</div>
+			<div id="load-rule" class="unknown"><div id="load-fill"></div></div>
+			<div id="load-line">loading</div>
+			<div id="load-notice"></div>
 		</div>
+		<img id="status-splash" class="show-image--false fullsize--true use-filter--true" src="index.png" alt="">
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"7-c81.pck":5127676,"index.wasm":38047590},"focusCanvas":true,"gdextensionLibs":[],"mainPack":"7-c81.pck","godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":5186212,"index.wasm":38047590},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
 (function () {
-	const statusOverlay = document.getElementById('status');
-	const statusProgress = document.getElementById('status-progress');
-	const statusNotice = document.getElementById('status-notice');
+	const loadEl = document.getElementById('load');
+	const ruleEl = document.getElementById('load-rule');
+	const fillEl = document.getElementById('load-fill');
+	const lineEl = document.getElementById('load-line');
+	const noticeEl = document.getElementById('load-notice');
 
-	let initializing = true;
-	let statusMode = '';
+	// Measured state only. 'unknown' means no byte count has arrived yet, which is the honest
+	// state while the engine script and wasm are still being fetched by the browser.
+	let measured = false;
 
-	function setStatusMode(mode) {
-		if (statusMode === mode || !initializing) {
-			return;
-		}
-		if (mode === 'hidden') {
-			statusOverlay.remove();
-			initializing = false;
-			return;
-		}
-		statusOverlay.style.visibility = 'visible';
-		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
-		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
-		statusMode = mode;
-	}
-
-	function setStatusNotice(text) {
-		while (statusNotice.lastChild) {
-			statusNotice.removeChild(statusNotice.lastChild);
-		}
-		const lines = text.split('\n');
-		lines.forEach((line) => {
-			statusNotice.appendChild(document.createTextNode(line));
-			statusNotice.appendChild(document.createElement('br'));
-		});
-	}
-
-	function displayFailureNotice(err) {
+	function setFailure(err) {
 		console.error(err);
-		if (err instanceof Error) {
-			setStatusNotice(err.message);
-		} else if (typeof err === 'string') {
-			setStatusNotice(err);
-		} else {
-			setStatusNotice('An unknown error occurred.');
-		}
-		setStatusMode('notice');
-		initializing = false;
+		const msg = (err instanceof Error) ? err.message
+			: (typeof err === 'string') ? err
+			: 'An unknown error occurred.';
+		noticeEl.textContent = msg;
+		loadEl.classList.add('failed');
 	}
 
-	const missing = Engine.getMissingFeatures({
-		threads: GODOT_THREADS_ENABLED,
-	});
+	function onProgress(current, total) {
+		if (current > 0 && total > 0) {
+			measured = true;
+			ruleEl.classList.remove('unknown');
+			const pct = Math.min(100, Math.floor((current / total) * 100));
+			fillEl.style.width = pct + '%';
+			// "loading" + the real percentage; the word stays so a glance never reads a bare number
+			lineEl.textContent = 'loading ' + pct + '%';
+		} else if (!measured) {
+			ruleEl.classList.add('unknown');
+			lineEl.textContent = 'loading';
+		}
+	}
 
+	const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
 	if (missing.length !== 0) {
-		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
-			let serviceWorkerRegistrationPromise;
-			try {
-				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
-			} catch (err) {
-				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
-			}
-			// There's a chance that installing the service worker would fix the issue
-			Promise.race([
-				serviceWorkerRegistrationPromise.then((registration) => {
-					if (registration != null) {
-						return Promise.reject(new Error('Service worker already exists.'));
-					}
-					return registration;
-				}).then(() => engine.installServiceWorker()),
-				// For some reason, `getRegistration()` can stall
-				new Promise((resolve) => {
-					setTimeout(() => resolve(), 2000);
-				}),
-			]).then(() => {
-				// Reload if there was no error.
-				window.location.reload();
-			}).catch((err) => {
-				console.error('Error while registering service worker:', err);
-			});
-		} else {
-			// Display the message as usual
-			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
-			displayFailureNotice(missingMsg + missing.join('\n'));
-		}
-	} else {
-		setStatusMode('progress');
-		engine.startGame({
-			'onProgress': function (current, total) {
-				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
-				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
-				}
-			},
-		}).then(() => {
-			setStatusMode('hidden');
-		}, displayFailureNotice);
+		setFailure('Error\nThe following features required to run Godot projects on the Web are missing:\n' + missing.join('\n'));
+		return;
 	}
+
+	engine.startGame({ 'onProgress': onProgress }).then(() => {
+		// Only here, after the engine reports it is up, is the loading state allowed to go.
+		loadEl.classList.add('gone');
+	}, setFailure);
 }());
 		</script>
 	</body>

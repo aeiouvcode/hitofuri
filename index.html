@@ -7,9 +7,8 @@ if('serviceWorker' in navigator){ navigator.serviceWorker.getRegistrations().the
 if('caches' in window){ caches.keys().then(ks=>ks.forEach(k=>caches.delete(k))); }
 </script>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23ece1c2'/%3E%3Ctext x='32' y='42' font-size='30' text-anchor='middle' fill='%231a150e' font-family='serif'%3E%E4%B8%80%E9%96%83%3C/text%3E%3Ccircle cx='50' cy='50' r='6' fill='%23a92e22'/%3E%3C/svg%3E">
-<title>HITOFURI - 一閃</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>ISSEN - 一閃</title>
 <style>
   :root{
     --paper:#ece1c2; --paper-dim:#d9cda9; --ink:#1a150e; --ink-soft:#3a3226;
@@ -23,31 +22,26 @@ if('caches' in window){ caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)));
   /* ---- aged paper vignette ---- */
   #vignette{position:fixed;inset:0;pointer-events:none;z-index:5;
     background:
-      radial-gradient(ellipse 115% 88% at 50% 42%, rgba(0,0,0,0) 26%, rgba(58,45,26,.56) 68%, rgba(24,16,8,.82) 100%),
+      radial-gradient(ellipse 115% 88% at 50% 42%, rgba(0,0,0,0) 34%, rgba(58,45,26,.55) 74%, rgba(28,20,10,.88) 100%),
       radial-gradient(ellipse 140% 120% at 50% 110%, rgba(0,0,0,0) 55%, rgba(60,44,20,.38) 100%),
-      radial-gradient(ellipse 90% 60% at 8% 12%, rgba(48,36,18,.24) 0%, rgba(0,0,0,0) 60%),
-      radial-gradient(ellipse 80% 55% at 94% 88%, rgba(48,36,18,.22) 0%, rgba(0,0,0,0) 60%);
+      radial-gradient(ellipse 90% 60% at 8% 12%, rgba(48,36,18,.30) 0%, rgba(0,0,0,0) 60%),
+      radial-gradient(ellipse 80% 55% at 94% 88%, rgba(48,36,18,.28) 0%, rgba(0,0,0,0) 60%);
     mix-blend-mode:multiply;}
   #vignette::after{content:"";position:absolute;inset:0;opacity:.09;mix-blend-mode:multiply;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E"),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.016 0.022' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.24 0 0 0 0 0.18 0 0 0 0 0.09 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23m)'/%3E%3C/svg%3E");}
   /* ---- brush bars ---- */
   .brushbar{position:relative;height:9px;filter:url(#rough);}
-  .brushbar .fill{position:absolute;left:0;top:0;bottom:0;border-radius:1px;transition:width .18s ease-out;
-    clip-path:polygon(0% 50%, 3.5% 16%, 50% 0%, 96% 10%, 100% 50%, 96% 90%, 50% 100%, 3.5% 84%);}
+  .brushbar .fill{position:absolute;left:0;top:0;bottom:0;border-radius:1px;transition:width .18s ease-out;}
   .bartext{font-size:12px;letter-spacing:.5px;color:var(--ink);opacity:.85;text-align:right;
            text-shadow:0 0 2px rgba(236,225,194,.8);line-height:1.05;font-weight:600;}
   #koifish{position:fixed;left:0;top:0;width:150px;height:75px;pointer-events:none;opacity:0;
     background-size:contain;background-repeat:no-repeat;background-position:center;z-index:1;}
   /* ---- boss floating bars ---- */
   #bossbars{position:fixed;left:0;top:0;width:130px;z-index:6;pointer-events:none;display:none;}
-  #bossbars .bartext{display:block;font-size:9px;text-align:center;margin-bottom:0;}
+  #bossbars .bartext{display:none;}
   #bossbars .brushbar{width:118px;margin:1px 0 4px 0;}
   #boss-hp .fill{background:linear-gradient(90deg,#8e2418,var(--red-hi));}
-  #minbars{position:fixed;left:0;top:0;width:110px;z-index:6;pointer-events:none;display:none;}
-  #minbars .brushbar{width:92px;margin:1px 0 4px 0;}
-  #minbars .bartext{display:block;font-size:9px;text-align:center;margin-bottom:0;}
-  #min-hp .fill{background:linear-gradient(90deg,#3d3428,#8e2418);}
   #boss-posture .fill{background:linear-gradient(90deg,#241d12,#463a28);}
   /* ---- time parchment box ---- */
   #timebox{position:fixed;top:9%;left:0;z-index:7;pointer-events:none;
@@ -89,21 +83,15 @@ if('caches' in window){ caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)));
       radial-gradient(ellipse at 50% 40%, rgba(238,228,198,.80) 0%, rgba(222,208,168,.87) 55%, rgba(190,172,126,.93) 100%);
     transition:opacity .5s;}
   .screen.hidden{opacity:0;pointer-events:none;}
-  .chaprow{display:flex;gap:18px;justify-content:center;margin-top:14px;}
-  .chapseal{width:44px;height:44px;border:1.5px solid #3a3226;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;color:#3a3226;cursor:pointer;user-select:none;transition:all .18s;}
-  .chapseal.sel{background:#2a2318;color:#e8e1ca;box-shadow:0 0 0 3px rgba(42,35,24,.18);}
-  .chapseal.locked{opacity:.28;cursor:default;border-style:dashed;}
-  .chapline{text-align:center;margin-top:8px;font-size:11px;letter-spacing:.14em;opacity:.7;}
-  .stancerow{display:flex;gap:14px;justify-content:center;margin-top:10px;}
-  .stanceseal{width:34px;height:34px;border:1.5px solid #3a3226;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;color:#3a3226;cursor:pointer;user-select:none;transition:all .18s;}
-  .stanceseal.sel{background:#2a2318;color:#e8e1ca;box-shadow:0 0 0 3px rgba(42,35,24,.15);}
-  .stanceseal.locked{opacity:.28;cursor:default;border-style:dashed;}
   #endscreen{justify-content:flex-start;padding-top:9vh;}
   #endscreen .kanji-big{flex:none;}
   #endscreen .prompt{margin-top:auto;margin-bottom:8vh;}
-  body.prestart #timebox, body.prestart #bossbars, body.prestart #minbars, body.prestart #playerhud, body.prestart #touchui{display:none!important;}
-  body.endui #timebox, body.endui #bossbars, body.endui #minbars, body.endui #playerhud, body.endui #touchui{display:none!important;}
+  body.prestart #timebox, body.prestart #bossbars, body.prestart #playerhud, body.prestart #touchui{display:none!important;}
+  body.endui #timebox, body.endui #bossbars, body.endui #playerhud, body.endui #touchui{display:none!important;}
   .qtoggle{margin-top:16px;font-size:13px;opacity:.55;letter-spacing:.08em;cursor:pointer;}
+  /* a11y: the start/end screens and the brush toggle are focusable, so focus has to be visible */
+  #startscreen:focus-visible,#endscreen:focus-visible,#qtoggle:focus-visible{outline:2px solid var(--ink);outline-offset:6px;}
+  #qtoggle:focus-visible{outline-offset:3px;}
   .kanji-big{font-size:min(34vmin,180px);line-height:1;color:var(--ink);
     font-family:'Hiragino Mincho ProN','Yu Mincho','MS Mincho',serif;
     text-shadow:2px 3px 0 rgba(26,21,14,.14);filter:url(#rough);}
@@ -128,44 +116,23 @@ if('caches' in window){ caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)));
   .thint{display:none;}
   body.coarse .thint{display:block;}
   body.coarse .kbhint{display:none;}
-  #mutebtn, #enginebtn{position:fixed;top:14px;right:16px;width:42px;height:42px;border-radius:50%;
-    display:flex;align-items:center;justify-content:center;font-size:19px;color:#2a2115;
-    background:rgba(233,224,199,.6);border:none;cursor:pointer;
-    z-index:30;user-select:none;-webkit-user-select:none;box-shadow:inset 0 0 6px rgba(58,45,26,.25), 0 1px 6px rgba(30,24,15,.18);
-    transition:transform .12s, opacity .2s;}
-  #enginebtn{right:70px;}
-  #mutebtn::before, #enginebtn::before{content:"";position:absolute;inset:-2px;border-radius:50%;
-    border:1.8px solid rgba(42,33,21,.7);filter:url(#rough);pointer-events:none;}
-  #mutebtn:active, #enginebtn:active{transform:scale(.92);}
-  @media (pointer:coarse){
-    #mutebtn, #enginebtn{width:48px;height:48px;font-size:21px;}
-    #enginebtn{right:76px;}
-    .chapseal{width:52px;height:52px;font-size:26px;}
-    .stanceseal{width:44px;height:44px;font-size:20px;}
-    .chaprow{gap:22px;}
-    .stancerow{gap:18px;}
-  }
-  #mutebtn.off{opacity:.42;}
-  .tbtn{position:absolute;width:84px;height:84px;border-radius:50%;pointer-events:auto;
-    border:none;background:rgba(236,225,194,.52);
-    color:var(--ink);font-size:32px;display:flex;align-items:center;justify-content:center;
+  .tbtn{position:absolute;width:64px;height:64px;border-radius:50%;pointer-events:auto;
+    border:2px solid rgba(58,50,38,.75);background:rgba(236,225,194,.30);
+    color:var(--ink);font-size:26px;display:flex;align-items:center;justify-content:center;
     font-family:'Hiragino Mincho ProN','Yu Mincho',serif;backdrop-filter:blur(2px);
-    box-shadow:inset 0 0 10px rgba(58,45,26,.28), 0 2px 6px rgba(40,30,12,.25);
-    transition:transform .08s ease-out,background .12s ease;}
-  .tbtn::before{content:"";position:absolute;inset:-2px;border-radius:50%;
-    border:2.5px solid rgba(46,38,26,.85);filter:url(#rough);pointer-events:none;}
+    box-shadow:0 2px 6px rgba(40,30,12,.25);transition:transform .08s ease-out,background .12s ease;}
   .tbtn:active{background:rgba(169,46,34,.35);transform:scale(.93);}
-  #btn-atk{right:16px;bottom:118px;width:98px;height:98px;font-size:40px;}
-  #btn-dodge{right:24px;bottom:234px;}
-  #btn-heal{right:24px;bottom:336px;}
+  #btn-atk{right:20px;bottom:128px;width:76px;height:76px;font-size:32px;}
+  #btn-dodge{right:26px;bottom:222px;}
+  #btn-heal{right:26px;bottom:306px;}
   body.coarse #playerhud{width:160px;bottom:calc(24px + env(safe-area-inset-bottom,0px));}
   body.coarse #timebox{top:12%;}
   body.coarse #timebox::before,body.coarse #timebox::after{display:none;}
   body.coarse #timebox .lbl{display:none;}
   body.coarse #timebox .val{font-size:15px;font-weight:600;opacity:.7;}
-  #joy{position:absolute;width:140px;height:140px;border-radius:50%;border:2px solid rgba(58,50,38,.5);
+  #joy{position:absolute;width:110px;height:110px;border-radius:50%;border:2px solid rgba(58,50,38,.5);
     background:rgba(236,225,194,.18);display:none;pointer-events:none;}
-  #joyknob{position:absolute;left:44px;top:44px;width:52px;height:52px;border-radius:50%;
+  #joyknob{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;
     background:rgba(58,50,38,.55);}
   #hitflash{position:fixed;inset:0;z-index:8;pointer-events:none;background:radial-gradient(ellipse at center, rgba(169,46,34,0) 40%, rgba(169,46,34,.38) 100%);opacity:0;}
   #inklens{position:fixed;inset:0;z-index:9;pointer-events:none;opacity:0;filter:blur(.4px);}
@@ -177,8 +144,8 @@ if('caches' in window){ caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)));
 <body>
 <svg width="0" height="0" style="position:absolute">
   <filter id="rough" x="-20%" y="-20%" width="140%" height="140%">
-    <feTurbulence type="fractalNoise" baseFrequency="0.02 0.4" numOctaves="3" seed="7" result="n"/>
-    <feDisplacementMap in="SourceGraphic" in2="n" scale="7"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.055" numOctaves="3" seed="7" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="4.5"/>
   </filter>
 </svg>
 <canvas id="game"></canvas>
@@ -188,18 +155,12 @@ if('caches' in window){ caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)));
 <div id="kanji"></div>
 
 <div id="timebox"><div class="lbl">Time:</div><div class="val" id="timeval">00:00.00</div></div>
-<div id="mutebtn" title="sound on/off (M)">音</div>
-<div id="enginebtn" title="the other hitofuri - Godot build">換</div>
 
 <div id="bossbars">
   <div class="bartext" id="boss-hp-t">185/185</div>
   <div class="brushbar" id="boss-hp"><div class="fill" style="width:100%"></div></div>
   <div class="bartext" id="boss-posture-t">0/130</div>
   <div class="brushbar" id="boss-posture"><div class="fill" style="width:0%"></div></div>
-</div>
-<div id="minbars">
-  <div class="bartext" id="min-hp-t">70/70</div>
-  <div class="brushbar" id="min-hp"><div class="fill" style="width:100%"></div></div>
 </div>
 
 <div id="playerhud">
@@ -222,9 +183,9 @@ if('caches' in window){ caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)));
   <div class="tbtn" id="btn-heal">癒</div>
 </div>
 
-<div class="screen" id="startscreen">
+<div class="screen" id="startscreen" role="button" tabindex="0" aria-label="Begin the duel">
   <div class="kanji-big" id="startkanji">一閃</div>
-  <div class="title-en stag" style="animation-delay:.9s">HITOFURI</div>
+  <div class="title-en stag" style="animation-delay:.9s">ISSEN</div>
   <div class="subtitle stag" style="animation-delay:1.15s">A SUMI-E DUEL</div>
   <div class="controls stag" style="--o:.85;animation-delay:1.4s">
     <div class="kbhint"><b>WASD</b> move &nbsp; <b>drag</b> camera</div>
@@ -235,26 +196,19 @@ if('caches' in window){ caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)));
     <div class="thint"><b>斬</b> strike &nbsp; <b>避</b> dodge &nbsp; <b>気</b> heal</div>
     <div class="thint flat" style="opacity:.75;margin-top:6px">a last-breath dodge <b>reads</b> a strike - no ring means the strike is a lie</div>
   </div>
-  <div class="chaprow stag" id="chaprow" style="--o:.85;animation-delay:1.7s">
-    <span class="chapseal" data-ch="1">影</span><span class="chapseal" data-ch="2">槍</span><span class="chapseal" data-ch="3">砕</span>
-  </div>
-  <div class="stancerow stag" id="stancerow" style="--o:.8;animation-delay:1.8s">
-    <span class="stanceseal" data-st="none">無</span><span class="stanceseal" data-st="iai">居</span><span class="stanceseal" data-st="tetsu">鉄</span>
-  </div>
-  <div class="chapline stag" id="chapline" style="--o:.6;animation-delay:1.85s"></div>
-  <div class="prompt" id="startprompt">- click to begin -</div>
-  <div class="qtoggle stag" id="qtoggle" style="--o:.55;animation-delay:2.2s">brush: <b id="qcur">濃 rich</b> &nbsp;·&nbsp; tap to change (reloads)</div>
+  <div class="prompt" id="startprompt">- click or press enter to begin -</div>
+  <div class="qtoggle stag" id="qtoggle" role="button" tabindex="0" aria-label="Change the brush ink weight (reloads)" style="--o:.55;animation-delay:2.2s">brush: <b id="qcur">濃 rich</b> &nbsp;·&nbsp; tap to change (reloads)</div>
 </div>
 
-<div class="screen hidden" id="endscreen">
+<div class="screen hidden" id="endscreen" role="button" tabindex="0" aria-label="Try again">
   <div class="kanji-big" id="endkanji">死</div>
   <div class="title-en estag" id="endtitle">FALLEN</div>
   <div id="endtime" class="estag"></div>
-  <div class="prompt" id="endprompt">- click to try again -</div>
+  <div class="prompt" id="endprompt">- click or press enter to try again -</div>
 </div>
 
 <script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"},"integrity":{"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js":"sha384-8/hf5tabFfIo0BPku31TKUvGIKpWGYaMwNtlSNqNyZzXgZCMd4lnOGWbJElML9dv"}}
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"},"integrity":{"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js":"sha384-61S/Nu32S3E5+n+KpCOTb2eRYps6fVKm+9Gz1QBvSePFthb46f063Aa/qe/lykFZ"}}
 </script>
 <script type="module">
 import * as THREE from 'three';
@@ -273,9 +227,7 @@ const ARENA_R = 26;
 const canvas = document.getElementById('game');
 const QUALITY = (()=>{ try{ return localStorage.getItem('issen-ink') || 'rich'; }catch(e){ return 'rich'; } })(); // 濃 rich / 淡 light
 const renderer = new THREE.WebGLRenderer({canvas, antialias:true, powerPreference:'high-performance'});
-const PR_CAP = QUALITY==='light' ? 1 : Math.min(devicePixelRatio||1, matchMedia('(pointer:coarse)').matches ? 1.5 : 2);
-let prNow = PR_CAP, prEma = 16, prT = 0;
-renderer.setPixelRatio(prNow);
+renderer.setPixelRatio(QUALITY==='light' ? 1 : Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 
 const scene = new THREE.Scene();
@@ -307,7 +259,7 @@ void main(){
 const inkFrag = `
 precision highp float;
 uniform vec3 uPaper; uniform vec3 uInk; uniform vec3 uLight;
-uniform float uBias; uniform float uFloor; uniform float uStreakV; uniform float uStreakAmp; uniform float uTime; uniform float uHem; uniform float uHatch; uniform float uHatchF; uniform float uFade; uniform float uBand; uniform float uDry; uniform float uPaleStroke; uniform float uRim;
+uniform float uBias; uniform float uFloor; uniform float uStreakV; uniform float uStreakAmp; uniform float uTime; uniform float uHem; uniform float uHatch; uniform float uHatchF; uniform float uFade; uniform float uBand; uniform float uDry;
 varying vec3 vN; varying vec3 vW; varying vec2 vUv;
 ${noiseGLSL}
 void main(){
@@ -321,7 +273,7 @@ void main(){
   ink = pow(ink, 1.4) * 1.3;
   ink += (streak - .5) * uStreakAmp;
   float fr = pow(1.0 - abs(dot(N, V)), 2.0);
-  ink += fr * uRim;
+  ink += fr * .28;
   ink = ink * uBias + uFloor;
   ink += uHem * (1.0 - smoothstep(0., .5, vUv.y)) * .85;
   ink = smoothstep(.10, .94, ink);
@@ -337,53 +289,38 @@ void main(){
   ink = clamp(ink + hatch * uHatch, 0., 1.);
   // wet-ink mass: crush the smooth ramp into 2-3 tonal pools with ragged thresholds
   float bn = fbm(vW.xz*3.1 + vW.y*2.4) - .5;
-  float pools = smoothstep(.29,.37,ink+bn*.16)*.42 + smoothstep(.60,.70,ink+bn*.16)*.58;
+  float pools = smoothstep(.26,.40,ink+bn*.16)*.42 + smoothstep(.56,.74,ink+bn*.16)*.58;
   ink = mix(ink, pools, uBand);
-  // dry-brush silhouette: ragged bristle notches bite into the dark rim
-  float rim = smoothstep(.30,.80,fr);
-  float ragn = fbm(vW.xy*5.0 + vW.zx*7.0);
-  ink = clamp(ink - rim * smoothstep(.48,.82,ragn) * uDry * .55, 0., 1.);
   vec3 col = mix(uPaper, uInk, ink);
-  // dry-brush highlights: pale streaks raked through the dark mass (two scales - broad rakes + fine splits)
-  float dryn = fbm(vec2(vUv.x*6.0 + vW.y*1.6, vUv.y*1.7));
-  float dryband = smoothstep(.68,.73,dryn) * (1.0 - smoothstep(.80,.86,dryn)); // thin contour = a single dragged bristle line
-  float dry1 = max(smoothstep(.58,.90, dryn), dryband*1.15);
-  float dry2 = smoothstep(.68,.95, fbm(vec2(vUv.x*13.0 + vW.y*2.0, vUv.y*3.0)));
-  float dry = max(dry1, dry2*.8);
-  col = mix(col, uPaper, dry * uDry * smoothstep(.40,.82,ink));
+  // dry-brush highlights: pale streaks raked through the dark mass
+  float dry = smoothstep(.66,.94, fbm(vec2(vUv.x*13.0 + vW.y*2.0, vUv.y*3.0)));
+  col = mix(col, uPaper, dry * uDry * smoothstep(.45,.85,ink));
   col *= .93 + .07 * fbm(vW.xy*22.0 + vW.zx*23.0);
-  // pale-side brush work: thin vertical ink strokes dragged across the lit cloth (boss robe)
-  float psn = fbm(vec2(vUv.x*3.0, vUv.y*1.2) + vW.y);
-  float psline = 1.0 - smoothstep(.025,.11, abs(fract(vUv.x*13.0 + psn*1.6) - .5));
-  float psline2 = 1.0 - smoothstep(.015,.06, abs(fract(vUv.x*29.0 - psn*2.3) - .5));
-  float psall = max(psline, psline2*.6);
-  float paleMask = 1.0 - smoothstep(.10,.34,ink);
-  col = mix(col, uInk, psall * paleMask * uPaleStroke * (.35+.65*fbm(vUv*17.0)));
   gl_FragColor = vec4(col, uFade);
 }`;
 
 const lightDir = new THREE.Vector3(.5, .9, .35).normalize();
-function inkMat(paper, ink, bias, floor=0, streakV=0, streakAmp=.5, hem=0, hatch=0, hatchF=1, band=0, dry=0, paleStroke=0, rim=.28){
+function inkMat(paper, ink, bias, floor=0, streakV=0, streakAmp=.5, hem=0, hatch=0, hatchF=1, band=0, dry=0){
   return new THREE.ShaderMaterial({
     vertexShader: inkVert, fragmentShader: inkFrag,
     uniforms: {
       uPaper:{value:new THREE.Color(paper)}, uInk:{value:new THREE.Color(ink)},
       uLight:{value:lightDir}, uBias:{value:bias}, uFloor:{value:floor},
       uStreakV:{value:streakV}, uStreakAmp:{value:streakAmp}, uTime:{value:0}, uHem:{value:hem},
-      uHatch:{value:hatch}, uHatchF:{value:hatchF}, uFade:{value:1}, uBand:{value:band}, uDry:{value:dry}, uPaleStroke:{value:paleStroke}, uRim:{value:rim}
+      uHatch:{value:hatch}, uHatchF:{value:hatchF}, uFade:{value:1}, uBand:{value:band}, uDry:{value:dry}
     }
   });
 }
 // shared materials (keep program count tiny)
 const M = {
   skin:  inkMat(0xf3ecdc, 0x241f16, .62),
-  clothL:inkMat(0x5f5748, 0x100d07, 1.48, .36, 0, .5, 0, 0, 1, 0, .5),
-  hair:  inkMat(0x6b6250, 0x0d0a06, 1.55, .58, 0, .5, 0, .8, 1, 1, .8),
-  pale:  inkMat(0xe9e2cc, 0x2a241a, 1.02, .12, .35, .55, .38, 1.05, 1.6, 0, .3),
-  dark:  inkMat(0x9a917c, 0x171208, 1.26, .30, 0, .5, 0, .7, 1, 1, .7),
-  wrap:  inkMat(0x7c7260, 0x14100a, 1.42, .5, 1, .5, 0, .8, 1, 1, .62),
-  robe:  inkMat(0xe8e1ca, 0x14100a, 1.42, .15, 1, 2.35, 1.0, .55, 1.2, 1, 1.05, .62),
-  kasa:  inkMat(0xd9d2bd, 0x14100a, 1.50, .30, 1, 1.45, .5, .85, 1, 0, .65, 0, .46),
+  clothL:inkMat(0x6e6552, 0x131008, 1.25, .32),
+  hair:  inkMat(0x6b6250, 0x0d0a06, 1.55, .58, 0, .5, 0, .8, 1, 1, .5),
+  pale:  inkMat(0xe9e2cc, 0x2a241a, 1.02, .12, .35, .55, .38, 1.05, 1.6),
+  dark:  inkMat(0x9a917c, 0x171208, 1.15, .30, 0, .5, 0, .7, 1, 1, .45),
+  wrap:  inkMat(0x7c7260, 0x14100a, 1.3, .5, 1, .5, 0, .8, 1, 1, .4),
+  robe:  inkMat(0xbaaf92, 0x14100a, 1.21, .27, 1, 2.1, 1.0, .5, 1.2, 1, .5),
+  kasa:  inkMat(0xc3b897, 0x14100a, 1.45, .38, 1, 1.1, .5, .7),
   blade: inkMat(0xd8d0b8, 0x100c07, 1.15, .25),
   red:   new THREE.MeshBasicMaterial({color:RED}),
   redGlow: new THREE.MeshBasicMaterial({color:0xff3120}),
@@ -399,7 +336,7 @@ varying vec3 vN; varying vec3 vW; varying vec2 vUv;
 ${noiseGLSL}
 void main(){
   vec2 p = vW.xz;
-  vec3 sand = vec3(.898,.841,.696);
+  vec3 sand = vec3(.928,.889,.772);
   vec3 ink  = vec3(.106,.082,.055);
   // large soft wash stains
   float stain = fbm(p*.055+3.1);
@@ -412,17 +349,17 @@ void main(){
   float s3 = vnoise(vec2(p.x*4.2, p.y*13.0)+3.3);
   // dash character wanders by region: long wispy strokes here, short dark ticks there
   float tv = vnoise(p*2.3+11.1);
-  float s3t = .745 + tv*.17;
-  float dots = smoothstep(.75,.84,s1)*(.21+.12*tv) + smoothstep(.80,.875,s2)*.17 + smoothstep(s3t+.02,s3t+.085,s3)*(.15+.16*tv);
+  float s3t = .78 + tv*.17;
+  float dots = smoothstep(.82,.89,s1)*(.14+.10*tv) + smoothstep(.86,.93,s2)*.13 + smoothstep(s3t,s3t+.07,s3)*(.07+.15*tv);
   // breathing room - low-freq pool mask leaves patches of bare paper
   float pool = fbm(p*.11+5.7);
-  dots *= mix(.55, 1.05, smoothstep(.32,.58,pool));
+  dots *= mix(.15, 1.0, smoothstep(.34,.60,pool));
   // drift clusters - splatter gathers in patches, bare paper between
-  dots *= mix(.48, 1.08, smoothstep(.38,.72, fbm(p*.95+2.2)+.18*fbm(p*2.9+8.1)));
+  dots *= mix(.10, 1.05, smoothstep(.40,.74, fbm(p*.95+2.2)+.18*fbm(p*2.9+8.1)));
   // blotch field
-  float blotch = smoothstep(.74,.99,fbm(p*.35+9.3))*.09;
+  float blotch = smoothstep(.74,.99,fbm(p*.35+9.3))*.13;
   float edge = smoothstep(13.0, 31.0, length(p));
-  float inkAmt = clamp(dots*(0.68-0.32*edge) + blotch*edge*.3 + edge*.08, 0., .8);
+  float inkAmt = clamp(dots*(0.55-0.35*edge) + blotch*edge*.4 + edge*.08, 0., .8);
   sand *= 1.0 - edge*.15;
   // soft top light wash
   float ndl = dot(normalize(vN), normalize(uLight))*.5+.5;
@@ -513,8 +450,8 @@ function bambooTexture(){
     m.position.y = y;
     scene.add(m);
   };
-  mk(ARENA_R+11, 4, .78, 9, 3.6);
-  mk(ARENA_R+20, 6, .42, 12, 4.6); // far ring washes out: depth you can feel
+  mk(ARENA_R+11, 4, .88, 9, 3.6);
+  mk(ARENA_R+20, 6, .6, 12, 4.6);
 }
 
 /* ---- foreground bamboo framing (near stalks at the rim) ---- */
@@ -818,54 +755,50 @@ function tuftTexture(){
 function swathTexture(){
   const c=document.createElement('canvas'); c.width=256; c.height=128;
   const x=c.getContext('2d');
-  // hero grass: dense field of tall chisel strokes grouped in ragged sub-clumps
-  const clumps=3+(Math.random()*2|0);
-  for(let ci=0;ci<clumps;ci++){
-    const cx=30+Math.random()*196;
-    const cspread=34+Math.random()*44;
-    const dabs=34+(Math.random()*16|0);
-    for(let i=0;i<dabs;i++){
-      const bx=cx+(Math.random()-.5)*cspread*2;
-      if(bx<4||bx>252) continue;
-      const edge=Math.min(1,(1-Math.abs(bx-128)/128)*1.6); // strokes shorten toward band ends
-      const base=118+(Math.random()-.5)*10;
-      const h=(30+Math.random()*38)*(.55+.45*edge);
-      const lean=(Math.random()-.5)*26;
-      const tone=Math.random();
-      const col=tone<.6?'40,35,27':tone<.88?'58,52,40':'78,72,58';
-      const al=(.5+Math.random()*.38)*(.6+.4*edge);
-      const w0=3.4+Math.random()*3.4;
-      x.strokeStyle=`rgba(${col},${al.toFixed(3)})`;
-      x.lineCap='round';
-      for(let seg=0;seg<3;seg++){
-        const pu=seg/3, u2=(seg+1)/3;
-        x.lineWidth=Math.max(.8, w0*(1-u2*.72));
-        x.beginPath();
-        x.moveTo(bx+lean*pu*pu, base-h*pu);
-        x.lineTo(bx+lean*u2*u2, base-h*u2);
-        x.stroke();
-      }
+  const dabs=52+Math.floor(Math.random()*18);
+  for(let i=0;i<dabs;i++){
+    // elliptical band footprint, density falls off with distance + noise
+    const u=Math.random()*2-1, v=Math.random()*2-1;
+    if(u*u+v*v*.9>1) continue;
+    const bx=128+u*104+(Math.random()-.5)*10;
+    const base=120-Math.abs(u)*8+v*6;
+    const h=16+Math.random()*26*(1-Math.abs(u)*.4);
+    const lean=(Math.random()-.5)*9;
+    const tone=Math.random();
+    const col=tone<.55?'46,41,32':tone<.85?'62,56,44':'80,74,60';
+    const al=.34+Math.random()*.34;
+    // chisel dab: one tapered vertical stroke, soft at both ends
+    const w0=2.6+Math.random()*2.8;
+    x.strokeStyle=`rgba(${col},${al.toFixed(3)})`;
+    x.lineCap='round';
+    for(let seg=0;seg<3;seg++){
+      const pu=seg/3, u2=(seg+1)/3;
+      x.lineWidth=Math.max(.8, w0*(1-u2*.75));
+      x.beginPath();
+      x.moveTo(bx+lean*pu*pu, base-h*pu);
+      x.lineTo(bx+lean*u2*u2, base-h*u2);
+      x.stroke();
     }
   }
   return new THREE.CanvasTexture(c);
 }
 {
-  const sm = new THREE.MeshBasicMaterial({map:swathTexture(), transparent:true, opacity:.9,
+  const sm = new THREE.MeshBasicMaterial({map:swathTexture(), transparent:true, opacity:.85,
     side:THREE.DoubleSide, depthWrite:false, fog:true});
   const spots=[];
-  const SWN = QUALITY==='light'?5:9;
+  const SWN = QUALITY==='light'?5:8;
   for(let i=0;i<SWN;i++){
     const a=i/SWN*Math.PI*2+Math.random()*.8;
-    const r=8+Math.random()*11;
+    const r=7+Math.random()*13;
     const px=Math.cos(a)*r, pz=Math.sin(a)*r;
-    if(Math.hypot(px, pz-3.5)<3.6 || Math.hypot(px, pz+7)<4.2) continue; // keep spawn areas clear
+    if(Math.hypot(px, pz-3.5)<3.2 || Math.hypot(px, pz+7)<3.8) continue; // keep spawn areas clear
     spots.push([px,pz]);
   }
   for(const [px,pz] of spots){
-    const w=6.5+Math.random()*3.5, h=1.7+Math.random()*.7;
+    const w=3.1+Math.random()*1.6, h=.95+Math.random()*.35;
     for(const rot of [0, Math.PI/2]){
       const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h), sm);
-      m.position.set(px, h*.46, pz); m.rotation.y=rot+Math.random()*.5;
+      m.position.set(px, h*.44, pz); m.rotation.y=rot+Math.random()*.5;
       m.renderOrder=1;
       scene.add(m);
     }
@@ -896,108 +829,6 @@ function capsule(r, len, mat){
   const g = new THREE.CapsuleGeometry(r, len, 4, 10);
   return new THREE.Mesh(g, mat);
 }
-/* ---- brush-stroke geometry: painted strokes, not primitives (M105) ----
-   A tapered tube whose centerline bows like a dragged stroke, silhouette
-   ragged with bristle noise, tail fraying into uneven bristle fingers. */
-function strokeGeo(len, r0, r1, o={}){
-  const seg=o.seg||14, radial=o.radial||11;
-  const bow=(o.bow===undefined?.10:o.bow), bowDir=o.bowDir||0;
-  const rag=(o.rag===undefined?.30:o.rag), fray=(o.fray===undefined?.45:o.fray);
-  const seed=(o.seed===undefined?Math.random()*97:o.seed);
-  const h=(x,y)=>{const s=Math.sin(x*127.1+y*311.7+seed*74.7)*43758.5453;return s-Math.floor(s);};
-  // smooth value noise - bristle waves flow along the stroke instead of zigzagging per ring
-  const vn=(x,y)=>{
-    const xi=Math.floor(x), yi=Math.floor(y), xf=x-xi, yf=y-yi;
-    const sx=xf*xf*(3-2*xf), sy=yf*yf*(3-2*yf);
-    const a=h(xi,yi), b=h(xi+1,yi), c=h(xi,yi+1), d=h(xi+1,yi+1);
-    return a+(b-a)*sx+(c-a)*sy+(a-b-c+d)*sx*sy;
-  };
-  const pos=[], uvs=[], idx=[];
-  for(let i=0;i<=seg;i++){
-    const v=i/seg;
-    const bend=Math.sin(v*Math.PI)*bow*len;
-    const cx=bend*Math.cos(bowDir), cz=bend*Math.sin(bowDir), cy=-len*v;
-    const taper=Math.pow(1-v,.62);
-    const rb=r1+(r0-r1)*taper;
-    const tip=Math.max(0,(v-.72)/.28);
-    for(let j=0;j<=radial;j++){
-      const th=j/radial*Math.PI*2;
-      const n1=vn(Math.cos(th)*1.6+3, v*3.2)-.5, n2=vn(Math.cos(th)*4.2+v*1.8, Math.sin(th)*4.2)-.5;
-      let r=rb*(1+(n1*.85+n2*.45)*rag);
-      let y=cy;
-      if(tip>0){
-        const finger=h(j*1.7, 11.3);
-        r*=1-tip*(finger<.5?.85:.25);
-        y-=tip*fray*.20*len*h(Math.cos(th)*3.1,9.7);
-      }
-      const rr=Math.max(r,.001);
-      pos.push(cx+Math.cos(th)*rr, y, cz+Math.sin(th)*rr);
-      uvs.push(th/(Math.PI*2)*2, v);
-    }
-  }
-  // top cap: joints never show a hollow tube
-  const ci=pos.length/3;
-  pos.push(0,0,0); uvs.push(0,0);
-  for(let j=0;j<radial;j++) idx.push(ci, j+1, j);
-  for(let i=0;i<seg;i++)for(let j=0;j<radial;j++){
-    const a=i*(radial+1)+j, b=a+radial+1;
-    idx.push(a,a+1,b, a+1,b+1,b);
-  }
-  const g=new THREE.BufferGeometry();
-  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
-  g.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
-  g.setIndex(idx);
-  g.computeVertexNormals();
-  return g;
-}
-function stroke(len, r0, r1, mat, o){ return new THREE.Mesh(strokeGeo(len, r0, r1, o), mat); }
-/* flat torn strip: hakama panels, hair locks, hanging cloth (M105) */
-function stripGeo(len, w0, w1, o={}){
-  const seg=o.seg||9;
-  const rag=(o.rag===undefined?.16:o.rag), sway=(o.sway===undefined?.12:o.sway);
-  const seed=(o.seed===undefined?Math.random()*97:o.seed);
-  const h=(x,y)=>{const s=Math.sin(x*127.1+y*311.7+seed*74.7)*43758.5453;return s-Math.floor(s);};
-  const vn=(x,y)=>{
-    const xi=Math.floor(x), yi=Math.floor(y), xf=x-xi, yf=y-yi;
-    const sx=xf*xf*(3-2*xf), sy=yf*yf*(3-2*yf);
-    const a=h(xi,yi), b=h(xi+1,yi), c=h(xi,yi+1), d=h(xi+1,yi+1);
-    return a+(b-a)*sx+(c-a)*sy+(a-b-c+d)*sx*sy;
-  };
-  const flipV=o.flipV?1:0;
-  const pos=[], uvs=[], idx=[];
-  for(let i=0;i<=seg;i++){
-    const v=i/seg;
-    const w=(w1+(w0-w1)*Math.pow(1-v,.55))*.5;
-    const cx=Math.sin(v*2.3+seed)*sway*len*v;
-    const cz=(vn(v*2.6, seed*1.3)-.5)*.09*len;
-    const jl=1+(vn(v*4.1, 3.7)-.5)*2*rag, jr=1+(vn(v*4.1, 8.9)-.5)*2*rag;
-    pos.push(cx-w*jl, -len*v, cz,  cx+w*jr, -len*v, cz);
-    const vv=flipV?1-v:v;
-    uvs.push(0, vv, 1, vv);
-  }
-  for(let i=0;i<seg;i++){
-    const a=i*2;
-    idx.push(a,a+2,a+1, a+1,a+2,a+3);
-  }
-  // mirrored back layer: separate vertices, reversed winding - the far side gets
-  // its own outward normals, so no shader hacks and no z-fighting (M105)
-  const base=pos.length/3, pl=pos.length, ul=uvs.length;
-  for(let i=0;i<pl;i++) pos.push(pos[i]);
-  for(let i=0;i<ul;i++) uvs.push(uvs[i]);
-  for(let i=0;i<seg;i++){
-    const a=base+i*2;
-    idx.push(a,a+1,a+2, a+1,a+3,a+2);
-  }
-  const g=new THREE.BufferGeometry();
-  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
-  g.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
-  g.setIndex(idx);
-  g.computeVertexNormals();
-  return g;
-}
-function strip(len, w0, w1, mat, o){ return new THREE.Mesh(stripGeo(len, w0, w1, o), mat); }
-
-
 function blobShadow(scale){
   const c = document.createElement('canvas'); c.width=c.height=128;
   const x = c.getContext('2d');
@@ -1020,42 +851,23 @@ function buildPlayer(){
   const shorts = new THREE.Mesh(new THREE.BoxGeometry(.34,.22,.22), M.dark);
   shorts.position.y = .98; body.add(shorts);
   // pale kimono skirt over the legs
-  // hakama: five hanging brush-strip panels with ragged hems (was a smooth cone)
-  const skirtM = M.pale.clone();
-  for(let i=0;i<5;i++){
-    const a=i/5*Math.PI*2+.5;
-    const hold=new THREE.Group();
-    hold.position.set(Math.cos(a)*.15, 1.06, Math.sin(a)*.15);
-    hold.rotation.y=-a+Math.PI/2;
-    const panel=strip(.80, .17, .27, skirtM, {seed:5+i*7, sway:.10, rag:.18, flipV:true});
-    panel.rotation.x=.22;
-    hold.add(panel); body.add(hold);
-  }
-  // hakama brush marks - the reference's black strokes on the pale skirt (ref-0.5/8.5)
-  for(let i=0;i<3;i++){
-    const a=i/3*Math.PI*2+.9;
-    const hold=new THREE.Group();
-    hold.position.set(Math.cos(a)*.24,.58,Math.sin(a)*.24);
-    hold.rotation.y=-a-Math.PI/2;
-    const dab=capsule(.035,.42,M.hair);
-    dab.rotation.x=.62;
-    hold.add(dab); body.add(hold);
-  }
+  const pskirt = new THREE.Mesh(new THREE.ConeGeometry(.34, .72, 10, 1, true), M.pale);
+  pskirt.position.y = .72; body.add(pskirt);
   // legs
   for(const s of [-1,1]){
     const leg = new THREE.Group(); leg.position.set(.10*s, .92, 0); body.add(leg);
-    const thigh = stroke(.46, .088, .05, M.dark, {seed:11+s, bow:.06, rag:.34}); thigh.position.y = -.02; leg.add(thigh);
-    const shin = stroke(.42, .068, .038, M.wrap, {seed:23+s, bow:.09, bowDir:2.1, rag:.38}); shin.position.y = -.38; leg.add(shin);
+    const thigh = capsule(.075, .34, M.dark); thigh.position.y = -.22; leg.add(thigh);
+    const shin = capsule(.062, .34, M.wrap); shin.position.y = -.58; leg.add(shin);
     J['leg'+(s<0?'L':'R')] = leg;
   }
   // torso
   const torso = new THREE.Group(); torso.position.y = 1.06; body.add(torso); J.torso = torso;
-  const chest = stroke(.56, .20, .115, M.pale, {seed:7, bow:.045, rag:.26, fray:.3}); chest.position.y = .48; torso.add(chest);
+  const chest = capsule(.155, .30, M.pale); chest.position.y = .20; torso.add(chest);
   // arms
   for(const s of [-1,1]){
     const arm = new THREE.Group(); arm.position.set(.215*s, .38, 0); torso.add(arm);
-    const up = stroke(.36, .085, .052, M.pale, {seed:31+s, bow:.07, rag:.34}); up.position.y = -.01; arm.add(up);
-    const fore = stroke(.32, .058, .033, M.wrap, {seed:47+s, bow:.06, bowDir:1.2, rag:.36}); fore.position.y = -.30; arm.add(fore);
+    const up = capsule(.07, .26, M.pale); up.position.y = -.16; arm.add(up);
+    const fore = capsule(.05, .24, M.wrap); fore.position.y = -.44; arm.add(fore);
     J['arm'+(s<0?'L':'R')] = arm;
   }
   // katana in right hand
@@ -1074,15 +886,10 @@ function buildPlayer(){
   const bobL = new THREE.Mesh(new THREE.SphereGeometry(.09,10,8), M.hair);
   bobL.position.set(-.11,-.06,-.02); bobL.scale.set(.7,1.5,.8); headG.add(bobL);
   const bobR = bobL.clone(); bobR.position.x = .11; headG.add(bobR);
-  // long back hair: three torn ink locks with ragged edges (was smooth spheres)
-  const hairM = M.hair.clone();
-  for(let i=0;i<3;i++){
-    const s=i-1;
-    const lock=strip(.62-Math.abs(s)*.14, .17, .07, hairM, {seed:17+i*11, sway:.14, rag:.22});
-    lock.position.set(s*.09, .02, -.13-Math.abs(s)*.02);
-    lock.rotation.x=.18; lock.rotation.z=-s*.12; lock.rotation.y=Math.PI;
-    headG.add(lock);
-  }
+  const back = new THREE.Mesh(new THREE.SphereGeometry(.12,10,8), M.hair);
+  back.position.set(0,-.09,-.10); back.scale.set(1.05,1.5,.75); headG.add(back);
+  const tail = new THREE.Mesh(new THREE.SphereGeometry(.085,10,8), M.hair);
+  tail.position.set(0,-.34,-.15); tail.scale.set(.9,2.6,.55); headG.add(tail);
   root.add(blobShadow(1.15));
   return {root, body, J};
 }
@@ -1094,19 +901,6 @@ function buildBoss(){
   // robe - big cone
   const robe = new THREE.Mesh(new THREE.ConeGeometry(.88, 2.15, 12, 3), M.robe);
   robe.position.y = 1.15; body.add(robe); J.robe = robe;
-  // painted vertical washes: torn brush strips laid over the robe slope (M105)
-  const robeM = M.robe.clone();
-  robeM.uniforms.uHem.value = .5;   // softened: keep pale in the mass on the shadow side
-  for(let i=0;i<6;i++){
-    const a=i/6*Math.PI*2+.31;
-    const hold=new THREE.Group();
-    hold.position.set(Math.cos(a)*.30, 2.02, Math.sin(a)*.30);
-    hold.rotation.y=-a+Math.PI/2;
-    const wash=strip(1.95, .18, .52, robeM, {seed:41+i*13, sway:.07, rag:.15, flipV:true});
-    wash.rotation.x=.42;            // lean on the cone slope
-    wash.position.z=.10;            // sit proud of the backing cone
-    hold.add(wash); body.add(hold);
-  }
   const skirt = new THREE.Mesh(new THREE.ConeGeometry(1.04, .85, 12, 1, true), M.robe);
   skirt.position.y = .45; body.add(skirt);
   // chest plate w/ red marks
@@ -1135,30 +929,17 @@ function buildBoss(){
   eyes.visible = false;
   // kasa hat
   const kasa = new THREE.Group(); kasa.position.y = 2.62; body.add(kasa); J.kasa = kasa;
-  const hat = new THREE.Mesh(new THREE.ConeGeometry(1.02, .30, 16, 2), M.kasa);
+  const hat = new THREE.Mesh(new THREE.ConeGeometry(1.18, .34, 16, 2), M.kasa);
   kasa.add(hat);
-  const brim = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.06, .05, 16), M.kasa);
-  brim.position.y = -.14; kasa.add(brim);
-  kasa.rotation.z = .06; kasa.rotation.x = .09; // smaller, tipped forward: less saucer, more worn hat
+  const brim = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.22, .05, 16), M.kasa);
+  brim.position.y = -.16; kasa.add(brim);
+  kasa.rotation.z = .06;
   // arms
   for(const s of [-1,1]){
     const arm = new THREE.Group(); arm.position.set(.52*s, 2.05, 0); body.add(arm);
-    const up = stroke(.68, .13, .075, M.robe, {seed:61+s, bow:.08, rag:.40, fray:.55}); up.position.y = 0; arm.add(up);
-    const fore = stroke(.60, .10, .055, M.dark, {seed:73+s, bow:.07, bowDir:1.7, rag:.38, fray:.55}); fore.position.y = -.58; arm.add(fore);
+    const up = capsule(.11, .5, M.robe); up.position.y = -.3; arm.add(up);
+    const fore = capsule(.09, .45, M.dark); fore.position.y = -.75; arm.add(fore);
     J['arm'+(s<0?'L':'R')] = arm;
-  }
-  // obi sash - the reference's bold black graphic band at the waist (ref-8.5)
-  const obi = new THREE.Mesh(new THREE.CylinderGeometry(.55,.68,.24,12), M.hair);
-  obi.position.y = 1.52; body.add(obi); J.obi = obi;
-  // hakama brush marks - vertical ink dabs leaning on the skirt slope
-  for(let i=0;i<4;i++){
-    const a=i/4*Math.PI*2+.4;
-    const hold=new THREE.Group();
-    hold.position.set(Math.cos(a)*.66,.34,Math.sin(a)*.66);
-    hold.rotation.y=-a-Math.PI/2;
-    const dab=capsule(.06,.8,M.hair);
-    dab.rotation.x=.9;
-    hold.add(dab); body.add(hold);
   }
   // naginata in right hand
   const glaive = new THREE.Group(); glaive.position.set(0,-.95,.05); J.armR.add(glaive); J.glaive = glaive;
@@ -1313,71 +1094,20 @@ function updateDecals(dt){
   }
 }
 
-/* ---------------- footstep ink: the duel writes itself on the paper ---------------- */
-function stepTexture(){
-  const c=document.createElement('canvas'); c.width=64; c.height=64;
-  const x=c.getContext('2d');
-  // a pressed foot smudge: heavier at the heel, the brush lifts and dries toward the toe
-  for(let i=0;i<14;i++){
-    const t=Math.random();
-    const px=16+t*30+(Math.random()*6-3), py=32+(Math.random()*12-6);
-    const rad=3+(1-t)*8+Math.random()*3;
-    const g=x.createRadialGradient(px,py,.5,px,py,rad);
-    g.addColorStop(0,'rgba(30,24,16,'+(0.32+Math.random()*.26)+')');
-    g.addColorStop(1,'rgba(30,24,16,0)');
-    x.fillStyle=g; x.beginPath(); x.arc(px,py,rad,0,7); x.fill();
-  }
-  return new THREE.CanvasTexture(c);
-}
-const stepTex = stepTexture();
-const stepDecals = [];
-const stepMatBase = new THREE.MeshBasicMaterial({map:stepTex, transparent:true, depthWrite:false, opacity:.42});
-function stepSplat(px,pz,yaw,side,scale=1){
-  const m=new THREE.Mesh(new THREE.PlaneGeometry(.5*scale,.42*scale), stepMatBase.clone());
-  m.rotation.x=-Math.PI/2; m.rotation.z=(yaw-Math.PI/2)+(Math.random()-.5)*.3;
-  m.position.set(px+Math.cos(yaw)*.15*side*scale, .026+Math.random()*.012, pz-Math.sin(yaw)*.15*side*scale);
-  scene.add(m);
-  stepDecals.push({m, life:5+Math.random()*2, maxLife:7});
-  if(stepDecals.length>30){ const d=stepDecals.shift(); scene.remove(d.m); d.m.material.dispose(); }
-}
-function updateStepDecals(dt){
-  for(let i=stepDecals.length-1;i>=0;i--){
-    const d=stepDecals[i]; d.life-=dt;
-    d.m.material.opacity=.42*Math.min(1, d.life/(d.maxLife*.55));
-    if(d.life<=0){ scene.remove(d.m); d.m.material.dispose(); stepDecals.splice(i,1); }
-  }
-}
-function inkStep(ent, vx, vz, dt, scale=1, interval=.62){
-  const sp=Math.hypot(vx,vz);
-  if(sp<1.2 || ent.pos.y>.05){ ent._stepAcc=0; return; }
-  ent._stepAcc=(ent._stepAcc||0)+sp*dt;
-  if(ent._stepAcc>interval){
-    ent._stepAcc=0; ent._stepSide=-(ent._stepSide||1);
-    stepSplat(ent.pos.x, ent.pos.z, Math.atan2(vx,vz), ent._stepSide, scale);
-  }
-}
-
 /* ---------------- slash arc ribbons ---------------- */
 const arcs = [];
-function slashArc(pos, roll, radius=1.9, sweep=2.4, pale=.25, faceCam=true, red=0, life=.8, inner=.16){
-  const seg = 40;
+function slashArc(pos, roll, radius=1.9, sweep=2.4, pale=.25, faceCam=true, red=0){
+  const seg = 26;
   const g = new THREE.BufferGeometry();
   const verts = new Float32Array((seg+1)*2*3);
   const uvs = new Float32Array((seg+1)*2*2);
   const idx = [];
-  // smooth value noise along the arc: the band swells and tears like a brush edge, not a chevron
-  const hn = (x)=>{ const i0=Math.floor(x), f=x-i0;
-    const h1=Math.sin(i0*12.9898+roll*78.233)*43758.5453, h2=Math.sin((i0+1)*12.9898+roll*78.233)*43758.5453;
-    const v1=h1-Math.floor(h1), v2=h2-Math.floor(h2), u=f*f*(3-2*f);
-    return v1+(v2-v1)*u; };
   for(let i=0;i<=seg;i++){
     const a = (i/seg - .5)*sweep;
     const c=Math.cos(a), s=Math.sin(a);
-    const wob = .80 + .30*hn(i*.21) + .12*hn(i*.83+7.7);
-    const wobI = .80 + .34*hn(i*.21+13.1) + .14*hn(i*.83+3.3);
     const o=i*6;
-    verts[o]=c*radius*inner*wobI; verts[o+1]=0; verts[o+2]=s*radius*.16*wob;
-    verts[o+3]=c*radius*wob; verts[o+4]=0; verts[o+5]=s*radius*wob;
+    verts[o]=c*radius*.40; verts[o+1]=0; verts[o+2]=s*radius*.40;
+    verts[o+3]=c*radius; verts[o+4]=0; verts[o+5]=s*radius;
     uvs[i*4]=i/seg; uvs[i*4+1]=0; uvs[i*4+2]=i/seg; uvs[i*4+3]=1;
     if(i<seg){ const b=i*2; idx.push(b,b+1,b+2, b+1,b+3,b+2); }
   }
@@ -1396,28 +1126,17 @@ function slashArc(pos, roll, radius=1.9, sweep=2.4, pale=.25, faceCam=true, red=
         float streak = fbm(vec2(vUv.x*2.5, vUv.y*16.0));
         float streak2 = fbm(vec2(vUv.x*1.1, vUv.y*34.0));
         float a = smoothstep(0.,.14,vUv.x)*smoothstep(1.,.78,vUv.x);
-        float edgeN = (fbm(vec2(vUv.x*24., 3.7))-.5)*.30 + (fbm(vec2(vUv.x*61., 9.1))-.5)*.20;
-        a *= smoothstep(0.,.20+edgeN,vUv.y)*smoothstep(1.,.52-edgeN,vUv.y);
+        float edgeN = (fbm(vec2(vUv.x*24., 3.7))-.5)*.22;
+        a *= smoothstep(0.,.16+edgeN,vUv.y)*smoothstep(1.,.60-edgeN,vUv.y);
         a *= .55 + .75*streak + .45*streak2;
-        // bristle comb: the stroke splits into separate bristle lines
-        float comb = .62 + .55*smoothstep(.30,.72, fbm(vec2(vUv.x*1.6+4.2, vUv.y*6.5)));
-        a *= comb;
-        // frayed tips: stroke ends break into bristle fingers
-        float tipM = smoothstep(0.,.22,vUv.x)*smoothstep(1.,.78,vUv.x);
-        float fingers = smoothstep(.30,.70, fbm(vec2(vUv.x*40., vUv.y*9.)));
-        a *= mix(1.0, fingers, (1.0-tipM)*.85);
         a *= 1.0 - smoothstep(.55,1.,vUv.y)*fbm(vec2(vUv.x*26.,vUv.y*3.))*.85;
-        float fade = 1.0-smoothstep(.38,1.,uT); a *= fade*(.7+.3*fade);
+        float fade = 1.0-uT; a *= fade*fade*(.6+.4*fade);
         vec3 col = mix(vec3(.12,.10,.07), vec3(.84,.81,.72), uPale);
         col = mix(col, vec3(.55,.11,.07), uRed);
-        // multi-band wash: layered tonal zones so one slash reads as several brush passes
-        float band = fbm(vec2(vUv.x*4.0, vUv.y*1.5));
-        float band2 = fbm(vec2(vUv.x*9.0+7.0, vUv.y*3.0));
-        col *= .60 + .55*smoothstep(.2,.8,band) + .25*smoothstep(.3,.9,band2);
         // dry-brush gaps: pale streaks where the bristles split (skip red telegraphs)
-        float gap = smoothstep(.50,.92, fbm(vec2(vUv.x*3.5, vUv.y*24.0)));
-        col = mix(col, vec3(.90,.87,.78), gap*(1.0-uRed)*.7);
-        gl_FragColor = vec4(col, min(a*1.8,1.0));
+        float gap = smoothstep(.58,.92, fbm(vec2(vUv.x*3.5, vUv.y*24.0)));
+        col = mix(col, vec3(.90,.87,.78), gap*(1.0-uRed)*.55);
+        gl_FragColor = vec4(col, min(a*2.0,1.0));
       }`
   });
   mat.uniforms.uRed.value = red;
@@ -1427,15 +1146,13 @@ function slashArc(pos, roll, radius=1.9, sweep=2.4, pale=.25, faceCam=true, red=
     g.rotateX(Math.PI/2);            // ring now lies in a screen-facing plane
     m.lookAt(camera.position);
     m.rotateZ(roll);                 // slash direction roll
-    const yHold = m.position.y;      // translateX follows the rolled local X, which can dive underground
     m.translateX(-radius*.85);       // recenter the crescent band onto the swing
-    m.position.y = yHold;            // hold the stroke at swing height; recenter horizontally only
   } else {
     m.rotation.y = roll;             // flat ground ring
   }
   m.renderOrder = 5;
   scene.add(m);
-  arcs.push({m, t:0, life});
+  arcs.push({m, t:0, life:.68});
 }
 function updateArcs(dt){
   for(let i=arcs.length-1;i>=0;i--){
@@ -1486,56 +1203,6 @@ function smearRibbon(from, to, y=1.15, width=1.35, life=.6){
   scene.add(m);
   ribbons.push({m, t:0, life});
 }
-/* ---- boss leap trail: curling smoke ribbon (ref-8) ---- */
-function leapTrail(from, to){
-  const N=30;
-  const dir = to.clone().sub(from); dir.y=0; const len = dir.length(); dir.normalize();
-  const side = new THREE.Vector3(-dir.z, 0, dir.x);
-  const g = new THREE.BufferGeometry();
-  const verts = new Float32Array((N+1)*2*3);
-  const uvs = new Float32Array((N+1)*2*2);
-  const idx = [];
-  for(let i=0;i<=N;i++){
-    const t=i/N;
-    const c = from.clone().lerp(to, t);
-    c.y = .5 + Math.sin(t*Math.PI)*1.15;          // arc of the jump
-    const ang = t*9.0;                            // curl - the ribbon spirals as it trails
-    const rr = .42*(1-t*.45);
-    c.addScaledVector(side, Math.cos(ang)*rr);
-    c.y += Math.sin(ang)*rr*.6;
-    const w = .20 + .34*Math.sin(t*Math.PI);      // width swells mid-leap
-    const o=i*6;
-    verts[o]=c.x; verts[o+1]=c.y-w; verts[o+2]=c.z;
-    verts[o+3]=c.x; verts[o+4]=c.y+w; verts[o+5]=c.z;
-    uvs[i*4]=t; uvs[i*4+1]=0; uvs[i*4+2]=t; uvs[i*4+3]=1;
-    if(i<N){ const b=i*2; idx.push(b,b+1,b+2, b+1,b+3,b+2); }
-  }
-  g.setAttribute('position', new THREE.BufferAttribute(verts,3));
-  g.setAttribute('uv', new THREE.BufferAttribute(uvs,2));
-  g.setIndex(idx);
-  const mat = new THREE.ShaderMaterial({
-    transparent:true, depthWrite:false, side:THREE.DoubleSide,
-    uniforms:{uT:{value:0}},
-    vertexShader:`varying vec2 vUv; void main(){ vUv=uv;
-      gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
-    fragmentShader:`
-      precision mediump float; varying vec2 vUv; uniform float uT;
-      ${noiseGLSL}
-      void main(){
-        float a = smoothstep(0.,.12,vUv.x)*smoothstep(1.,.72,vUv.x);
-        a *= smoothstep(0.,.35,vUv.y)*smoothstep(1.,.65,vUv.y);
-        a *= .45 + .8*fbm(vec2(vUv.x*6.0, vUv.y*10.0));
-        a *= .5 + .5*fbm(vec2(vUv.x*14.0+3.3, vUv.y*5.0));
-        float fade = 1.0-uT; a *= fade*(.55+.45*fade);
-        gl_FragColor = vec4(vec3(.38,.35,.30), min(a*1.15,1.0));
-      }`
-  });
-  const m = new THREE.Mesh(g, mat);
-  m.renderOrder = 5;
-  scene.add(m);
-  ribbons.push({m, t:0, life:1.3});
-}
-
 function updateRibbons(dt){
   for(let i=ribbons.length-1;i>=0;i--){
     const r=ribbons[i]; r.t+=dt/r.life;
@@ -1544,38 +1211,33 @@ function updateRibbons(dt){
   }
 }
 
-/* ---- billboard helpers: sprites never render in this build, so all soft particles are camera-facing mesh planes ---- */
-const bbGeo = new THREE.PlaneGeometry(1,1);
-function billboard(sp, rot){ sp.quaternion.copy(camera.quaternion); if(rot) sp.rotateZ(rot); }
 /* ---------------- ink puff cloud (vanish, f014) ---------------- */
 function puffTexture(){
   const blobs = [[128,150,66],[205,118,78],[290,140,72],[360,160,58],[170,180,60],[255,190,62],[330,95,50],[95,115,45]];
+  // dark expanded silhouette (the brush outline)
+  const back = document.createElement('canvas'); back.width=512; back.height=256;
+  const bx = back.getContext('2d');
+  for(const [cx,cy,r] of blobs){
+    bx.fillStyle='rgba(28,22,14,.92)';
+    bx.beginPath(); bx.arc(cx,cy,r+9,0,7); bx.fill();
+  }
   const c = document.createElement('canvas'); c.width=512; c.height=256;
   const x = c.getContext('2d');
-  // pale wash fill per bulb, kept inside where the ring will sit
+  x.drawImage(back,0,0);
+  // pale wash fill with slight per-blob tone variation
   for(const [cx,cy,r] of blobs){
-    const g = x.createRadialGradient(cx,cy,r*.15,cx,cy,r*.96);
-    const tone = .82+Math.random()*.1;
-    g.addColorStop(0,`rgba(${Math.floor(232*tone)},${Math.floor(224*tone)},${Math.floor(200*tone)},.96)`);
-    g.addColorStop(.8,`rgba(${Math.floor(218*tone)},${Math.floor(209*tone)},${Math.floor(184*tone)},.94)`);
-    g.addColorStop(1,'rgba(208,198,172,.9)');
+    const g = x.createRadialGradient(cx,cy,r*.1,cx,cy,r);
+    const tone = .78+Math.random()*.1;
+    g.addColorStop(0,`rgba(${Math.floor(228*tone)},${Math.floor(220*tone)},${Math.floor(196*tone)},.96)`);
+    g.addColorStop(.75,`rgba(${Math.floor(214*tone)},${Math.floor(205*tone)},${Math.floor(180*tone)},.9)`);
+    g.addColorStop(1,'rgba(200,190,165,.55)');
     x.fillStyle=g;
-    x.beginPath(); x.arc(cx,cy,r*.96,0,7); x.fill();
+    x.beginPath(); x.arc(cx,cy,r,0,7); x.fill();
   }
-  // crisp brush ring per bulb - the sumi smoke signature: bold outline, small gap, one rough second pass
-  for(const [cx,cy,r] of blobs){
-    x.lineCap='round';
-    x.strokeStyle='rgba(30,24,15,.82)';
-    x.lineWidth=3.6+Math.random()*1.6;
-    x.beginPath(); x.arc(cx,cy,r-2, Math.random()*.8, Math.PI*2-.5+Math.random()*.3); x.stroke();
-    x.strokeStyle='rgba(30,24,15,.14)';
-    x.lineWidth=6+Math.random()*3;
-    x.beginPath(); x.arc(cx+2,cy+1,r-2, Math.PI*.7+Math.random()*.6, Math.PI*1.5+Math.random()*.5); x.stroke();
-  }
-  // sparse inner brush curls
-  x.strokeStyle='rgba(60,50,36,.22)'; x.lineWidth=2.4; x.lineCap='round';
-  for(let i=0;i<4;i++){
-    const cx=110+Math.random()*300, cy=100+Math.random()*80, r=18+Math.random()*38;
+  // rough inner brush strokes
+  x.strokeStyle='rgba(60,50,36,.28)'; x.lineWidth=3; x.lineCap='round';
+  for(let i=0;i<9;i++){
+    const cx=110+Math.random()*300, cy=100+Math.random()*80, r=20+Math.random()*45;
     x.beginPath(); x.arc(cx,cy,r,Math.random()*3,Math.random()*2+1); x.stroke();
   }
   const t = new THREE.CanvasTexture(c);
@@ -1583,33 +1245,22 @@ function puffTexture(){
 }
 const puffTex = puffTexture();
 const puffs = [];
-function inkPuff(pos, scale=1, o={}){
-  const mat = new THREE.MeshBasicMaterial({map:puffTex, transparent:true, depthWrite:false, opacity:o.op??.95, side:THREE.DoubleSide});
-  if(o.tint!==undefined) mat.color.setHex(o.tint);
-  const sp = new THREE.Mesh(bbGeo, mat);
-  sp.position.set(pos.x, (o.y0??1.1)*scale, pos.z);
-  sp.scale.set(2.4*scale, 1.9*scale, 1);
+function inkPuff(pos, scale=1){
+  const mat = new THREE.SpriteMaterial({map:puffTex, transparent:true, depthWrite:false, opacity:.95});
+  const sp = new THREE.Sprite(mat);
+  sp.position.set(pos.x, 1.1*scale, pos.z);
+  sp.scale.set(2.6*scale, 1.5*scale, 1);
+  sp.material.rotation = (Math.random()-.5)*.3;
   scene.add(sp);
-  puffs.push({sp, t:0, life:o.life??1.05, s0:2.4*scale, rise:o.rise??.6, rot:(Math.random()-.5)*.3});
+  puffs.push({sp, t:0, life:.85, s0:2.6*scale});
 }
 function updatePuffs(dt){
   for(let i=puffs.length-1;i>=0;i--){
     const p=puffs[i]; p.t+=dt/p.life;
-    p.sp.scale.set(p.s0*(1+p.t*.8), p.s0*.79*(1+p.t*.8), 1);
-    billboard(p.sp, p.rot);
-    p.sp.position.y += dt*(p.rise??.6);
+    p.sp.scale.set(p.s0*(1+p.t*.8), p.s0*.58*(1+p.t*.8), 1);
+    p.sp.position.y += dt*.6;
     p.sp.material.opacity = .95*(1-p.t)*(1-p.t*.4);
     if(p.t>=1){ scene.remove(p.sp); p.sp.material.dispose(); puffs.splice(i,1); }
-  }
-}
-// dash smoke - soft pale cloud puffs trailing fast movement (reference: smoke bursts on dashes)
-function dashSmoke(pos, yaw, n=4){
-  for(let i=0;i<n;i++){
-    const back = i*.34 + Math.random()*.2;
-    inkPuff(new THREE.Vector3(
-      pos.x - Math.sin(yaw)*back + (Math.random()-.5)*.55, 0,
-      pos.z - Math.cos(yaw)*back + (Math.random()-.5)*.55),
-      .7+Math.random()*.6, {tint:0x6f6653, op:.62, life:1.6+Math.random()*.4, rise:.3, y0:.55});
   }
 }
 
@@ -1619,7 +1270,7 @@ function ensoTexture(){
   const c=document.createElement('canvas'); c.width=256; c.height=256;
   const x=c.getContext('2d');
   x.translate(128,128);
-  x.strokeStyle='rgba(255,255,255,.95)'; x.lineCap='round'; // white strokes: material.color carries the ink so the ring can adapt to dark ground
+  x.strokeStyle='rgba(22,17,11,.95)'; x.lineCap='round';
   const steps=140;
   for(let i=0;i<steps;i++){
     const a0=i/steps*Math.PI*2, a1=(i+1.6)/steps*Math.PI*2;
@@ -1635,7 +1286,7 @@ function ensoTexture(){
 }
 const timeRing = new THREE.Mesh(
   new THREE.PlaneGeometry(2, 2),
-  new THREE.MeshBasicMaterial({map:ensoTexture(), transparent:true, depthWrite:false, fog:true, color:0x16110b}));
+  new THREE.MeshBasicMaterial({map:ensoTexture(), transparent:true, depthWrite:false, fog:true}));
 timeRing.rotation.x = -Math.PI/2;
 timeRing.renderOrder = 99; // empirically required: anything below ~90 loses the draw against the boss ground stack
 timeRing.visible = false;
@@ -1659,13 +1310,14 @@ const leafTex = leafTexture();
 const leaves = [];
 let leafT = 0;
 for(let i=0;i<(QUALITY==='light'?6:18);i++){
-  const m = new THREE.MeshBasicMaterial({map:leafTex, transparent:true, depthWrite:false, opacity:.4+Math.random()*.35, side:THREE.DoubleSide});
-  const sp = new THREE.Mesh(bbGeo, m);
+  const m = new THREE.SpriteMaterial({map:leafTex, transparent:true, depthWrite:false, opacity:.4+Math.random()*.35});
+  const sp = new THREE.Sprite(m);
   const s=.17+Math.random()*.16;
   sp.scale.set(s*2.2, s, 1);
   sp.position.set((Math.random()-.5)*26, .5+Math.random()*7, (Math.random()-.5)*26);
+  m.rotation = Math.random()*7;
   scene.add(sp);
-  leaves.push({sp, ph:Math.random()*7, sway:.4+Math.random()*.5, fall:.28+Math.random()*.3, spin:(Math.random()-.5)*.8, rot:Math.random()*7});
+  leaves.push({sp, ph:Math.random()*7, sway:.4+Math.random()*.5, fall:.28+Math.random()*.3, spin:(Math.random()-.5)*.8});
 }
 function updateLeaves(dt){
   leafT += dt;
@@ -1674,57 +1326,14 @@ function updateLeaves(dt){
     p.y -= l.fall*dt;
     p.x += Math.sin(leafT*l.sway+l.ph)*dt*.5;
     p.z += Math.cos(leafT*l.sway*.8+l.ph)*dt*.35;
-    l.rot += l.spin*dt; billboard(l.sp, l.rot);
+    l.sp.material.rotation += l.spin*dt;
     if(p.y<.15){ p.y=6.5+Math.random()*2; p.x=(Math.random()-.5)*26; p.z=(Math.random()-.5)*26; }
-  }
-}
-
-/* ---------------- ink triangle shards (orbit vanish/spawn clouds - reference 6.5s signature) ---------------- */
-function shardTexture(){
-  const c=document.createElement('canvas'); c.width=64; c.height=64;
-  const x=c.getContext('2d');
-  x.translate(32,32);
-  x.strokeStyle='rgba(26,20,12,.95)'; x.lineCap='round'; x.lineJoin='round';
-  for(let pass=0;pass<2;pass++){
-    x.lineWidth = pass? 3.0 : 6.5;
-    x.globalAlpha = pass? .85 : .5;
-    x.beginPath();
-    const j=()=> (Math.random()-.5)*3;
-    x.moveTo(0+j(),-16+j()); x.lineTo(14+j(),10+j()); x.lineTo(-14+j(),10+j()); x.closePath();
-    x.stroke();
-  }
-  return new THREE.CanvasTexture(c);
-}
-const shardTex = shardTexture();
-const shards = [];
-function inkShards(pos, n=5){
-  for(let i=0;i<n;i++){
-    const m = new THREE.MeshBasicMaterial({map:shardTex, transparent:true, depthWrite:false, opacity:.9, side:THREE.DoubleSide});
-    const sp = new THREE.Mesh(bbGeo, m);
-    const sc=.22+Math.random()*.17;
-    sp.scale.set(sc,sc,1);
-    sp.renderOrder = 55; // glyphs read on top of the cloud's puffs, like the reference
-    scene.add(sp);
-    shards.push({sp, cx:pos.x, cz:pos.z, r:.35+Math.random()*.7, a:Math.random()*Math.PI*2,
-      w:(1.4+Math.random()*1.8)*(Math.random()<.5?-1:1), y:.5+Math.random()*1.9,
-      rise:.35+Math.random()*.5, spin:(Math.random()-.5)*3, t:0, life:1.6+Math.random()*.8});
-  }
-}
-function updateShards(dt){
-  for(let i=shards.length-1;i>=0;i--){
-    const s=shards[i]; s.t+=dt/s.life;
-    s.a += s.w*dt; s.y += s.rise*dt;
-    s.sp.position.set(s.cx+Math.cos(s.a)*s.r, s.y, s.cz+Math.sin(s.a)*s.r);
-    s.sp.userData.rot=(s.sp.userData.rot||0)+s.spin*dt; billboard(s.sp, s.sp.userData.rot);
-    s.sp.material.opacity = .95*(1-Math.pow(s.t,1.6));
-    if(s.t>=1){ scene.remove(s.sp); s.sp.material.dispose(); shards.splice(i,1); }
   }
 }
 
 /* ---------------- ink cloud (teleport / vanish) ---------------- */
 function inkCloud(pos, n=18){
   inkPuff(pos, .9+Math.random()*.3);
-  inkShards(pos, 4+(Math.random()*3|0));
   if(Math.random()<.6) inkPuff(new THREE.Vector3(pos.x+(Math.random()-.5)*1.6, 0, pos.z+(Math.random()-.5)*1.6), .6);
   for(let i=0;i<n;i++){
     const a=Math.random()*Math.PI*2, r=Math.random()*1.2;
@@ -1772,30 +1381,8 @@ function updateGhosts(dt){
 }
 
 /* ================= game state ================= */
-/* ---------------- chapters & progress (M83) ---------------- */
-const PROGRESS = (()=>{
-  const d={beaten:{}, iai:false, tetsu:false, sel:1, stance:'none'};
-  try{ const j=JSON.parse(localStorage.getItem('issen-progress')||'{}'); if(j&&typeof j==='object'){ if(j.beaten) d.beaten=j.beaten; if(j.iai) d.iai=!!j.iai; if(j.tetsu) d.tetsu=!!j.tetsu; if(j.sel) d.sel=j.sel; if(j.stance) d.stance=j.stance; } }catch(e){}
-  d.save=()=>{ try{ localStorage.setItem('issen-progress', JSON.stringify({beaten:d.beaten, iai:d.iai, tetsu:d.tetsu, sel:d.sel, stance:d.stance})); }catch(e){} };
-  return d;
-})();
-const CHAPTERS = [ null,
-  {kanji:'\u5f71', name:'SHADE', lancer:false, armored:false, line:'chapter one - the shade walks alone'},
-  {kanji:'\u69cd', name:'SPEAR', lancer:true,  armored:false, line:'chapter two - the lancer takes the field'},
-  {kanji:'\u7815', name:'IRON',  lancer:true,  armored:true,  line:'chapter three - iron over ink'},
-];
-const chUnlocked = c => c===1 || !!PROGRESS.beaten[c-1];
-if(!chUnlocked(PROGRESS.sel)) PROGRESS.sel=1;
-const STANCES = {
-  none:  {seal:'\u7121', line:'no stance - the plain cut'},
-  iai:   {seal:'\u5c45', line:'iai - the first cut after stillness comes drawn'},
-  tetsu: {seal:'\u9244', line:'tetsu - heavier on posture, slower on the swing'},
-};
-const stUnlocked = st => st==='none' || (st==='iai'&&!!PROGRESS.iai) || (st==='tetsu'&&!!PROGRESS.tetsu);
-if(!stUnlocked(PROGRESS.stance)) PROGRESS.stance='none';
-
 const G = {
-  running:false, over:false, time:0, timeScale:1, hitstop:0, slowmo:0, intro:0, chapter:PROGRESS.sel,
+  running:false, over:false, time:0, timeScale:1, hitstop:0, slowmo:0, intro:0,
   camYaw:Math.PI, camPitch:.8, camDrag:0,
 };
 const player = {
@@ -1809,7 +1396,6 @@ const boss = {
   state:'vanish', stateT:0, thinkT:1.2, nextAtk:'spin', leapFrom:new THREE.Vector3(), leapTo:new THREE.Vector3(),
   alive:true, phase:1, _wspeed:1, _iaiChain:false,
 };
-player.root.scale.setScalar(1.08); // subject presence: models carry the larger read, not the camera (M90 lesson)
 scene.add(player.root); scene.add(boss.root);
 player.root.position.copy(player.pos);
 boss.pos.set(0,0,-7); boss.state='idle'; // the waiting duel: he is already there, in the mist
@@ -1823,93 +1409,6 @@ boss.root.traverse(o=>{
     o.material=m; boss._fadeMats.push(m);
   }
 });
-
-// the shade - a second duelist, dark echo of the boss (reference fields multiple foes)
-const minion = {
-  ...buildBoss(), pos:new THREE.Vector3(3.4,0,-8.6), yaw:0,
-  hp:70, maxhp:70, posture:50, maxposture:50,
-  state:'idle', stateT:0, thinkT:3.2, alive:true, _hit:false, _spawnT:Infinity, _armor:false,
-};
-minion.root.scale.setScalar(.95);
-minion.root.position.copy(minion.pos);
-scene.add(minion.root);
-minion._fadeMats=[];
-minion.root.traverse(o=>{
-  if(o.isMesh && o.material){
-    const m=o.material.clone(); m.transparent=true;
-    if(m.isShaderMaterial && m.uniforms && m.uniforms.uPaper) m.uniforms.uPaper.value.lerp(new THREE.Color(0x0d0a06), .62); // shade, but the strokes must still read at phone size
-    else m.userData.baseOp=(m.opacity===undefined?1:m.opacity);
-    o.material=m; minion._fadeMats.push(m);
-  }
-});
-minion.J.kasa.visible=false; // bare-headed shade: the ink wears no hat
-minion.J.eyes.visible=true;  // red glints in the dark
-// wave three: iron plates over the ink - the armored shade
-{
-  const ar = new THREE.Group();
-  const chest = new THREE.Mesh(new THREE.BoxGeometry(.62,.7,.2), M.dark);
-  chest.position.set(0,1.25,.14); ar.add(chest);
-  const back = new THREE.Mesh(new THREE.BoxGeometry(.62,.7,.16), M.dark);
-  back.position.set(0,1.25,-.16); ar.add(back);
-  for(const sx of [-1,1]){
-    const pad = new THREE.Mesh(new THREE.BoxGeometry(.24,.18,.3), M.dark);
-    pad.position.set(sx*.36,1.62,0); pad.rotation.z=sx*.25; ar.add(pad);
-  }
-  const band = new THREE.Mesh(new THREE.BoxGeometry(.66,.1,.34), M.pale);
-  band.position.set(0,1.0,0); ar.add(band);
-  ar.visible=false;
-  minion.root.add(ar); minion.J.armor=ar;
-}
-
-// the lancer - wave two: the field's second duelist, round shield and long spear (reference frame 4.5s)
-const lancer = {
-  ...buildBoss(), pos:new THREE.Vector3(-9.5,0,-9.5), yaw:0, kind:'lancer',
-  hp:90, maxhp:90, posture:70, maxposture:70,
-  state:'idle', stateT:0, thinkT:1.6, alive:false, _hit:false, _spawnT:Infinity,
-};
-lancer.root.scale.setScalar(1.0);
-lancer.root.position.copy(lancer.pos);
-scene.add(lancer.root);
-// the spiked round shield on the left forearm: the reference's signature disc
-{
-  const sh = new THREE.Group(); sh.position.set(0,-.78,.16);
-  const disc = new THREE.Mesh(new THREE.CylinderGeometry(.52,.52,.07,18), M.dark);
-  disc.rotation.x = Math.PI/2; sh.add(disc);
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(.52,.045,8,22), M.pale);
-  sh.add(rim);
-  for(let i=0;i<6;i++){
-    const a = i/6*Math.PI*2;
-    const sp = new THREE.Mesh(new THREE.ConeGeometry(.06,.22,6), M.dark);
-    sp.position.set(Math.cos(a)*.56, Math.sin(a)*.56, 0);
-    sp.rotation.z = a - Math.PI/2;
-    sh.add(sp);
-  }
-  const hub = new THREE.Mesh(new THREE.SphereGeometry(.12,10,8), M.pale);
-  hub.position.z=.06; sh.add(hub);
-  lancer.J.armL.add(sh); lancer.J.shield = sh;
-}
-// the long spear: thinner and longer than the boss's naginata, leaf point
-{
-  const g = lancer.J.glaive;
-  g.children.forEach(c=>c.visible=false);
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(.026,.026,4.6,8), M.dark);
-  g.add(pole);
-  const tip = new THREE.Mesh(new THREE.ConeGeometry(.05,.5,8), M.blade);
-  tip.position.y = 2.5; g.add(tip);
-}
-lancer._fadeMats=[];
-lancer.root.traverse(o=>{
-  if(o.isMesh && o.material){
-    const m=o.material.clone(); m.transparent=true;
-    if(m.isShaderMaterial && m.uniforms && m.uniforms.uPaper) m.uniforms.uPaper.value.lerp(new THREE.Color(0x241c10), .5);
-    else m.userData.baseOp=(m.opacity===undefined?1:m.opacity);
-    o.material=m; lancer._fadeMats.push(m);
-  }
-});
-lancer.J.kasa.visible=false; // bare-headed like the shade, but gray-ink where the shade is black
-lancer.J.eyes.visible=true;
-lancer.root.visible=false;   // it has not taken the field yet
-
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -2128,7 +1627,7 @@ function animBoss(dt){
     boss.body.rotation.x = .14*(1-k);
     J.armR.rotation.x = lerp(-3.0,.15,k);
     J.kasa.rotation.x = -.08*(1-k);
-  } else if(s==='stagger'||s==='reel'){
+  } else if(s==='stagger'){
     const k=easeOut(clamp(t/.4,0,1));
     boss.body.position.y = -k*.55;
     J.kasa.rotation.z = .06+k*.55;
@@ -2147,15 +1646,6 @@ const ATK = [
   {dur:.42, hitAt:.18, dmg:7,  post:12, arc:2.0, range:2.9},
   {dur:.55, hitAt:.34, dmg:11, post:20, arc:1.7, range:3.1},
 ];
-// a clean cut landed - five in a row and the duel leans in (slow beat + camera push)
-function cleanCutLanded(){
-  G.cleanStreak=(G.cleanStreak||0)+1;
-  if(G.cleanStreak>=5){
-    G.cleanStreak=0;
-    G.slowmo=Math.max(G.slowmo,.5); G.camPush=Math.max(G.camPush||0,.6);
-    sfx.parry();
-  }
-}
 function tryHitBoss(a){
   if(!boss.alive || !boss.root.visible) return;
   const d = dist2D(player.pos, boss.pos);
@@ -2176,9 +1666,8 @@ function tryHitBoss(a){
   // land
   player._landed = true;
   const staggered = boss.state==='stagger';
-  const reeling = boss.state==='reel';
   const counter = (player.counterT||0) > 0;
-  const dmg = staggered ? Math.round(a.dmg*(counter?3:1.5)) : reeling ? Math.round(a.dmg*(counter?3:2)) : counter ? Math.round(a.dmg*2) : a.dmg;
+  const dmg = staggered ? Math.round(a.dmg*(counter?3:1.5)) : counter ? Math.round(a.dmg*2) : a.dmg;
   if(counter){
     player.counterT = 0;
     kanjiFlash('\u9583', .5); // 閃 - the flash: the answer lands
@@ -2188,14 +1677,13 @@ function tryHitBoss(a){
     sfx.crack();
   }
   boss.hp = Math.max(0, boss.hp - dmg);
-  cleanCutLanded();
-  boss.posture = Math.max(0, boss.posture - a.post*(player._postMul||1));
+  boss.posture = Math.max(0, boss.posture - a.post);
   const hitPos = boss.pos.clone(); hitPos.y = 1.6;
   inkBurst(hitPos, 40, 6.5, 2, .7); inkBurst(hitPos, 10, 4, 0, .5);
     if(Math.random()<.5) groundSplat(boss.pos.x+(Math.random()-.5), boss.pos.z+(Math.random()-.5), .9, 9, true);
   groundSplat(boss.pos.x+(Math.random()-.5), boss.pos.z+(Math.random()-.5), 1.2);
-  G.hitstop = .1;
-  G.camShake = .2; G.camNudge = .22;
+  G.hitstop = .075;
+  G.camShake = .12;
   sfx.hit();
   if(boss.hp<=0 && boss.alive){
     boss.alive=false; boss.state='dead'; boss.stateT=0;
@@ -2221,8 +1709,8 @@ function tryHitBoss(a){
     kanjiFlash('\u7834', .55);
   }
   // awakening: at half health the duel changes - the ink remembers its wounds
-  if(boss.alive && boss.phase===1 && !boss._phaseLock && boss.hp<=boss.maxhp/2){
-    boss.phase=2; boss._wspeed=1.22*(G.chapter===2?1.15:1);
+  if(boss.alive && boss.phase===1 && boss.hp<=boss.maxhp/2){
+    boss.phase=2; boss._wspeed=1.22;
     boss.J.eyes.visible=true;
     boss.state='awaken'; boss.stateT=0;
     kanjiFlash('\u6012', .8); // 怒 - rage: the duel turns
@@ -2232,146 +1720,11 @@ function tryHitBoss(a){
     sfx.big(); sfx.drum();
   }
 }
-function tryHitMinion(a){
-  if(!minion.alive || !minion.root.visible) return;
-  const d = dist2D(player.pos, minion.pos);
-  if(d > a.range + .6) return;
-  const toM = Math.atan2(minion.pos.x-player.pos.x, minion.pos.z-player.pos.z);
-  let dy = Math.abs(((toM-player.yaw)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI);
-  if(dy > a.arc) return;
-  player._landed = true;
-  if(minion._armor){
-    minion._armor=false;
-    if(minion.J.armor) minion.J.armor.visible=false;
-    const ap=minion.pos.clone(); ap.y=1.4;
-    inkBurst(ap, 22, 6, 2, .6); inkBurst(ap, 8, 4, 0, .4);
-    slashArc(ap, Math.random()*6.28, 2.2, 4.0, .18, false, .5);
-    groundSplat(minion.pos.x, minion.pos.z, 1.4, 10, true);
-    G.hitstop = Math.max(G.hitstop, .12); G.camShake = Math.max(G.camShake||0, .25);
-    kanjiFlash('\u7815', .5); // 砕 - the plate shatters
-    sfx.clank();
-    return;
-  }
-  const staggered = minion.state==='stagger';
-  const reeling = minion.state==='reel';
-  const counter = (player.counterT||0) > 0;
-  const dmg = staggered ? Math.round(a.dmg*(counter?3:1.5)) : reeling ? Math.round(a.dmg*(counter?3:2)) : counter ? Math.round(a.dmg*2) : a.dmg;
-  if(counter){
-    player.counterT = 0;
-    kanjiFlash('\u9583', .5);
-    G.hitstop = Math.max(G.hitstop, .14); G.slowmo = Math.max(G.slowmo, .22);
-    inkBurst(minion.pos.clone().setY(1.4), 30, 7, 0, .7);
-    sfx.crack();
-  }
-  minion.hp = Math.max(0, minion.hp - dmg);
-  cleanCutLanded();
-  minion.posture = Math.max(0, minion.posture - a.post*(player._postMul||1));
-  const hitPos = minion.pos.clone(); hitPos.y = 1.4;
-  inkBurst(hitPos, 30, 5.5, 2, .6); inkBurst(hitPos, 8, 4, 0, .5);
-  if(Math.random()<.5) groundSplat(minion.pos.x+(Math.random()-.5), minion.pos.z+(Math.random()-.5), .8, 8, true);
-  G.hitstop = Math.max(G.hitstop, .09); G.camShake = Math.max(G.camShake||0, .18); G.camNudge = Math.max(G.camNudge||0, .22);
-  sfx.hit();
-  if(minion.hp<=0 && minion.alive){
-    const wasReeling = minion.state==='reel';
-    minion.alive=false; minion.state='dead'; minion.stateT=0;
-    if(CHAPTERS[G.chapter].lancer && !lancer.alive && !isFinite(lancer._spawnT)) lancer._spawnT=4.0; // wave two takes the field
-    inkBurst(minion.pos.clone().setY(1.3), 50, 7, 2, .9); inkBurst(minion.pos.clone().setY(1.3), 16, 5, 0, .7);
-    groundSplat(minion.pos.x, minion.pos.z, 2.6, 18);
-    for(let i=1;i<=2;i++){ const tt=i/3; groundSplat(player.pos.x+(minion.pos.x-player.pos.x)*tt+(Math.random()-.5)*.5, player.pos.z+(minion.pos.z-player.pos.z)*tt+(Math.random()-.5)*.5, .7, 6, true); } // the cut's ink trail
-    inkCloud(minion.pos, 16);
-    G.slowmo = Math.max(G.slowmo, .35); G.camShake = Math.max(G.camShake||0, .4);
-    kanjiFlash('\u5f71', .7); // 影 - the shade is cut down
-    if(wasReeling){
-      // finisher: cut through a broken guard - long slow beat, camera push, wide stroke, splat trail + deep pool
-      G.slowmo = Math.max(G.slowmo, .55); G.camPush = .6;
-      slashArc(minion.pos.clone().setY(1.2), player.yaw, 4.2, 2.6, .14, false, .9);
-      for(let i=1;i<=3;i++){ const tt=i/4; groundSplat(player.pos.x+(minion.pos.x-player.pos.x)*tt+(Math.random()-.5)*.4, player.pos.z+(minion.pos.z-player.pos.z)*tt+(Math.random()-.5)*.4, .8, 7, true); }
-      groundSplat(minion.pos.x, minion.pos.z, 3.9, 27);
-      kanjiFlash('\u65ad', .8); // 断 - severed clean
-    }
-    sfx.big();
-    setTimeout(()=>{ if(!minion.alive) minion.root.visible=false; }, 900);
-  } else if(minion.posture<=0 && minion.state!=='stagger'){
-    minion.state='stagger'; minion.stateT=0; minion.posture=minion.maxposture;
-    const kx=minion.pos.x-player.pos.x, kz=minion.pos.z-player.pos.z;
-    const kl=Math.hypot(kx,kz)||1;
-    minion.pos.x += kx/kl*1.1; minion.pos.z += kz/kl*1.1;
-    inkBurst(minion.pos.clone().setY(1.4), 40, 6, 0, .7);
-    G.hitstop = Math.max(G.hitstop, .1);
-    sfx.big();
-  }
-}
-function tryHitLancer(a){
-  if(!lancer.alive || !lancer.root.visible) return;
-  const d = dist2D(player.pos, lancer.pos);
-  if(d > a.range + .7) return;
-  const toL = Math.atan2(lancer.pos.x-player.pos.x, lancer.pos.z-player.pos.z);
-  let dy = Math.abs(((toL-player.yaw)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI);
-  if(dy > a.arc) return;
-  player._landed = true;
-  const staggered = lancer.state==='stagger';
-  const reeling = lancer.state==='reel';
-  const counter = (player.counterT||0) > 0;
-  let dmg = staggered ? Math.round(a.dmg*(counter?3:1.5)) : reeling ? Math.round(a.dmg*(counter?3:2)) : counter ? Math.round(a.dmg*2) : a.dmg;
-  // the round shield turns frontal ink aside: strikes into its facing are blocked - answer from the flank
-  const facing = Math.abs(((toL-lancer.yaw)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI);
-  const guarded = !staggered && !reeling && !counter && facing > Math.PI - 1.0; // the shield only turns what it faces
-  if(guarded) dmg = 0;
-  if(counter){
-    player.counterT = 0;
-    kanjiFlash('\u9583', .5);
-    G.hitstop = Math.max(G.hitstop, .14); G.slowmo = Math.max(G.slowmo, .22);
-    inkBurst(lancer.pos.clone().setY(1.4), 30, 7, 0, .7);
-    sfx.crack();
-  }
-  lancer.hp = Math.max(0, lancer.hp - dmg);
-  if(dmg>0) cleanCutLanded(); // a turned cut is no cut
-  lancer.posture = Math.max(0, lancer.posture - (guarded ? a.post*.5 : a.post)*(player._postMul||1));
-  const hitPos = lancer.pos.clone(); hitPos.y = 1.4;
-  if(guarded){
-    inkBurst(hitPos, 12, 4, 0, .45); inkBurst(hitPos, 5, 3, 2, .3);
-    sfx.clank();
-  } else {
-    inkBurst(hitPos, 30, 5.5, 2, .6); inkBurst(hitPos, 8, 4, 0, .5);
-    if(Math.random()<.5) groundSplat(lancer.pos.x+(Math.random()-.5), lancer.pos.z+(Math.random()-.5), .8, 8, true);
-    sfx.hit();
-  }
-  G.hitstop = Math.max(G.hitstop, .09); G.camShake = Math.max(G.camShake||0, .18); G.camNudge = Math.max(G.camNudge||0, .22);
-  if(lancer.hp<=0 && lancer.alive){
-    const wasReeling = lancer.state==='reel';
-    lancer.alive=false; lancer.state='dead'; lancer.stateT=0;
-    if(CHAPTERS[G.chapter].armored && !minion.alive && !isFinite(minion._spawnT)) minion._spawnT=4.5; // wave three: the armored shade
-    inkBurst(lancer.pos.clone().setY(1.3), 50, 7, 2, .9); inkBurst(lancer.pos.clone().setY(1.3), 16, 5, 0, .7);
-    groundSplat(lancer.pos.x, lancer.pos.z, 2.6, 18);
-    for(let i=1;i<=2;i++){ const tt=i/3; groundSplat(player.pos.x+(lancer.pos.x-player.pos.x)*tt+(Math.random()-.5)*.5, player.pos.z+(lancer.pos.z-player.pos.z)*tt+(Math.random()-.5)*.5, .7, 6, true); } // the cut's ink trail
-    inkCloud(lancer.pos, 16);
-    G.slowmo = Math.max(G.slowmo, .35); G.camShake = Math.max(G.camShake||0, .4);
-    kanjiFlash('\u76fe', .7); // 盾 - the shield-bearer falls
-    if(wasReeling){
-      // finisher: cut through a broken guard - long slow beat, camera push, wide stroke, splat trail + deep pool
-      G.slowmo = Math.max(G.slowmo, .55); G.camPush = .6;
-      slashArc(lancer.pos.clone().setY(1.2), player.yaw, 4.2, 2.6, .14, false, .9);
-      for(let i=1;i<=3;i++){ const tt=i/4; groundSplat(player.pos.x+(lancer.pos.x-player.pos.x)*tt+(Math.random()-.5)*.4, player.pos.z+(lancer.pos.z-player.pos.z)*tt+(Math.random()-.5)*.4, .8, 7, true); }
-      groundSplat(lancer.pos.x, lancer.pos.z, 3.9, 27);
-      kanjiFlash('\u65ad', .8); // 断 - severed clean
-    }
-    sfx.big();
-    setTimeout(()=>{ if(!lancer.alive) lancer.root.visible=false; }, 900);
-  } else if(lancer.posture<=0 && lancer.state!=='stagger'){
-    lancer.state='stagger'; lancer.stateT=0; lancer.posture=lancer.maxposture;
-    const kx=lancer.pos.x-player.pos.x, kz=lancer.pos.z-player.pos.z;
-    const kl=Math.hypot(kx,kz)||1;
-    lancer.pos.x += kx/kl*1.1; lancer.pos.z += kz/kl*1.1;
-    inkBurst(lancer.pos.clone().setY(1.4), 40, 6, 0, .7);
-    G.hitstop = Math.max(G.hitstop, .1);
-    sfx.big();
-  }
-}
-function hurtPlayer(dmg, fromPos, src){ src = src||boss;
+function hurtPlayer(dmg, fromPos){
   if(player.iframe>0){
     // perfect dodge: the blow landed inside fresh iframes - read and deflected
     if(!G.over && player.state==='dodge' && (G.time-(player._dodgeAt||-9)) < .18){
-      src.posture = Math.max(0, src.posture - 20);
+      boss.posture = Math.max(0, boss.posture - 20);
       player.counterT = 1.6; // the answer: a read opens one true strike
       const dp = player.pos.clone(); dp.y=1.4;
       inkBurst(dp, 22, 5, 0, .5);
@@ -2380,8 +1733,8 @@ function hurtPlayer(dmg, fromPos, src){ src = src||boss;
       kanjiFlash('\u898b', .45); // 見 - the read
       G.hitstop = Math.max(G.hitstop, .09); G.slowmo = Math.max(G.slowmo, .18);
       sfx.hit();
-      if(src.posture<=0 && src.state!=='stagger'){
-        src.state='stagger'; src.stateT=0; src.posture=src.maxposture;
+      if(boss.posture<=0 && boss.state!=='stagger'){
+        boss.state='stagger'; boss.stateT=0; boss.posture=boss.maxposture;
         kanjiFlash('\u7834', .55); sfx.big();
       }
     }
@@ -2389,7 +1742,6 @@ function hurtPlayer(dmg, fromPos, src){ src = src||boss;
   }
   if(player.state==='dead' || G.over) return;
   player.hp = Math.max(0, player.hp - dmg);
-  G.cleanStreak=0; // the streak dies with the cut taken
   player.state='hit'; player.stateT=0;
   player.iframe = Math.max(player.iframe, .45); // post-hit poise: stacked simultaneous hits can't chain
   inkBurst(player.pos.clone().setY(1.2), 13, 4.5, 2, .55); inkBurst(player.pos.clone().setY(1.2), 5, 3, 0, .4);
@@ -2410,8 +1762,7 @@ function hurtPlayer(dmg, fromPos, src){ src = src||boss;
 const input = {x:0, z:0, atk:false, dodge:false, heal:false};
 function updatePlayer(dt){
   const p = player;
-  const _as = p.state.startsWith('atk') ? (p._atkSpd||1) : 1;
-  p.stateT += dt * (_as * ((p._landed && p.stateT>ATK[p.atkIdx].hitAt) ? .72 : 1)); // follow-through: the blade rests in the cut
+  p.stateT += dt;
   if(p.iframe>0) p.iframe -= dt;
   if(p.counterT>0){
     p.counterT -= dt;
@@ -2476,7 +1827,7 @@ function updatePlayer(dt){
     const a = ATK[p.atkIdx];
     if(!p.atkHitDone && p.stateT>=a.hitAt){
       p.atkHitDone = true;
-      tryHitBoss(a); tryHitMinion(a); tryHitLancer(a);
+      tryHitBoss(a);
       const sp = p.pos.clone(); sp.y=1.3;
       sp.x += Math.sin(p.yaw)*.9; sp.z += Math.cos(p.yaw)*.9;
       // band center lands ~.4 below/above spawn depending on roll: compensate per swing
@@ -2484,8 +1835,7 @@ function updatePlayer(dt){
       const pale = p.atkIdx===2 ? .55 : .48;
       // vertical ink curtain facing the camera: the reference's towering brush wash
       const roll = p.atkIdx===0 ? Math.PI/2-.45 : p.atkIdx===1 ? Math.PI*1.5+.45 : Math.PI/2+.15;
-      slashArc(sp, roll, p.atkIdx===2?3.5:3.1, p.atkIdx===2?2.6:3.0, pale, true, 0, .8, .62);
-      slashArc(sp, roll+.38, p.atkIdx===2?2.8:2.5, p.atkIdx===2?2.2:2.6, Math.min(1,pale+.14), true, 0, .55, .56); // second pass: offset wash
+      slashArc(sp, roll, p.atkIdx===2?3.0:2.7, p.atkIdx===2?2.6:3.0, pale, true);
       inkSplatter(sp, p.yaw);
       sfx.whoosh();
     }
@@ -2512,7 +1862,6 @@ function updatePlayer(dt){
   }
   // integrate + arena bounds
   p.pos.x += p.vel.x*dt; p.pos.z += p.vel.z*dt;
-  inkStep(p, p.vel.x, p.vel.z, dt, 1);
   if(!['atk1','atk2','atk3'].includes(p.state) && !canAct && p.state!=='dodge'){
     p.vel.x *= Math.pow(.001,dt); p.vel.z *= Math.pow(.001,dt);
   }
@@ -2539,82 +1888,17 @@ function doAttack(){
   }
   if(!['idle','run'].includes(p.state)) return;
   if(p.stam<16){ flashStam(); return; }
-  // soft auto-face: snap toward the nearest living foe when close (touch-friendly)
-  {
-    let best=null, bd=5.5;
-    if(boss.alive && boss.root.visible){ const d=dist2D(p.pos, boss.pos); if(d<bd){ bd=d; best=boss.pos; } }
-    if(minion.alive && minion.root.visible){ const d=dist2D(p.pos, minion.pos); if(d<bd){ bd=d; best=minion.pos; } }
-    if(lancer.alive && lancer.root.visible){ const d=dist2D(p.pos, lancer.pos); if(d<bd){ bd=d; best=lancer.pos; } }
-    if(best) p.yaw = Math.atan2(best.x-p.pos.x, best.z-p.pos.z);
-  }
-  // cut-press parry: a true strike landing inside .22s from a foe in reach is deflected, and this swing becomes the riposte
-  {
-    let pf=null, pe=.22;
-    for(const f of [boss, minion, lancer]){
-      const e=strikeEta(f);
-      if(e>0 && e<=pe && dist2D(p.pos, f.pos)<4.2){ pf=f; pe=e; }
-    }
-    if(pf) doCutParry(pf, pe);
+  // soft auto-face: snap toward the boss when close (touch-friendly)
+  if(boss.alive && boss.root.visible){
+    const db = dist2D(p.pos, boss.pos);
+    if(db < 5.5) p.yaw = Math.atan2(boss.pos.x-p.pos.x, boss.pos.z-p.pos.z);
   }
   // chain: pick next in combo based on timing
   p.atkIdx = (p._lastAtkEnd && performance.now()-p._lastAtkEnd<900) ? (p.atkIdx+1)%3 : 0;
-  p._postMul = PROGRESS.stance==='tetsu'?1.5:1;
-  p._atkSpd = PROGRESS.stance==='tetsu'?.87:1;
   p.state = 'atk'+(p.atkIdx+1); p.stateT=0; p.atkHitDone=false; p._landed=false;
-  // iai stance (earned: chapter one) - the first cut after stillness starts already drawn
-  if(PROGRESS.iai && p.atkIdx===0 && performance.now()-(p._lastAtkEnd||0)>2500) p.stateT=ATK[0].dur*.16;
   p.stam -= 16; p.regenDelay = .5;
   p.atkLog.push(G.time); while(p.atkLog.length>6) p.atkLog.shift();
   p._lastAtkEnd = performance.now() + ATK[p.atkIdx].dur*1000;
-}
-/* ---------------- cut-press parry (blade feel M78) ---------------- */
-// seconds until a foe's true strike lands; feints return Infinity - a lie invites the swing, not the parry
-function strikeEta(f){
-  if(!f.alive || !f.root.visible || f._feint) return Infinity;
-  const t=f.stateT, s=f.state;
-  if(f===boss){
-    if(s==='windup_spin') return .95-t;
-    if(s==='spin') return .25-t;
-    if(s==='windup_twin') return .62-t;
-    if(s==='twin1') return .12-t;
-    if(s==='windup_twin2') return .48-t;
-    if(s==='twin2') return .14-t;
-    if(s==='windup_slam') return 1.1-t;
-    if(s==='leap') return .55-t;
-    if(s==='burst') return .28-t;
-    if(s==='counter') return .2-t;
-    if(s==='windup_iai') return .86-t;
-    if(s==='iai') return .11-t;
-    return Infinity;
-  }
-  if(f===minion){
-    if(s==='windup') return .65-t;
-    if(s==='slash') return .1-t;
-    return Infinity;
-  }
-  if(s==='windup') return .82-t;  // lancer
-  if(s==='thrust') return .12-t;
-  return Infinity;
-}
-function doCutParry(f, eta){
-  // the strike dies on the blade: cancel its pending hit and break the guard
-  f._hit=true; f._spinHit=true; f._twinHit=true; f._burstHit=true; f._iaiHit=true; f._counterHit=true;
-  if(f===boss) bossSetState('reel'); else { f.state='reel'; f.stateT=0; }
-  const perfect = eta<=.12; // read to the last breath vs caught on the edge
-  const dp=player.pos.clone(); dp.y=1.4;
-  if(perfect){
-    inkBurst(dp, 26, 5.5, 0, .55);                                  // clash spray
-    slashArc(dp, player.yaw+Math.PI/2+.55, 2.4, 1.5, .3, true, 0, .3, .55); // crossed strokes
-    slashArc(dp, player.yaw+Math.PI/2-.55, 2.4, 1.5, .3, true, 0, .3, .55);
-    kanjiFlash('\u6368', .42); // 捌 - the parry: the cut turned aside
-    G.hitstop = Math.max(G.hitstop, .14); G.slowmo = Math.max(G.slowmo, .3);
-    player.counterT = Math.max(player.counterT||0, .8); // a perfect read steadies the riposte
-  } else {
-    inkBurst(dp, 14, 4.5, 0, .4);                                   // edge catch: smaller spray
-    slashArc(dp, player.yaw+Math.PI/2, 2.2, 1.2, .25, true, 0, .2, .55);
-    G.hitstop = Math.max(G.hitstop, .09);                           // no slowmo on a late read
-  }
-  sfx.parry();
 }
 function doDodge(){
   if(G.intro>0) return;
@@ -2627,7 +1911,6 @@ function doDodge(){
   }
   p.yaw = p.moveYaw;
   inkBurst(p.pos.clone().setY(.5), 8, 2.5, 0, .4);
-  dashSmoke(p.pos, p.moveYaw, 4);
   sfx.dodge();
 }
 function doHeal(){
@@ -2641,178 +1924,10 @@ function doHeal(){
 
 /* ================= boss AI ================= */
 function bossSetState(s){ boss.state=s; boss.stateT=0; }
-function animMinion(dt){
-  const J=minion.J, t=minion.stateT, s=minion.state;
-  resetPose(J);
-  minion.body.position.y = 0; minion.body.rotation.set(0,0,0);
-  const wob = Math.sin(performance.now()*.0017+2.0);
-  if(s==='idle'){ J.armR.rotation.x = .14+wob*.05; minion.body.position.y = wob*.03; }
-  else if(s==='approach'){
-    const w=performance.now()*.007;
-    minion.body.position.y = Math.abs(Math.sin(w))*.08;
-    minion.body.rotation.z = Math.sin(w)*.05;
-    J.armR.rotation.x = .2+Math.sin(w)*.1;
-  }
-  else if(s==='windup'){
-    const k=easeOut(clamp(t/.55,0,1));
-    J.armR.rotation.x = -k*2.2; J.armR.rotation.z = -k*.4;
-    minion.body.position.y = -k*.08; minion.body.rotation.y = k*.5;
-  }
-  else if(s==='slash'){
-    const k=easeInOut(clamp(t/.22,0,1));
-    J.armR.rotation.x = -2.2+k*2.9; minion.body.rotation.y = .5-k*1.0;
-  }
-  else if(s==='recover'){ J.armR.rotation.x = .7*clamp(1-t/.7,0,1); }
-  else if(s==='stagger'||s==='reel'){
-    minion.body.rotation.z = Math.sin(t*22)*.05*(1-t/1.6);
-    minion.body.position.y = -.12;
-    J.armL.rotation.z = .5; J.armR.rotation.z = -.5;
-  }
-  else if(s==='dead'){
-    const k=easeOut(clamp(t/.8,0,1));
-    minion.body.position.y = -k*.5; minion.body.rotation.x = -k*1.3;
-  }
-}
-function updateMinion(dt){
-  const m=minion;
-  m.stateT+=dt;
-  if(!m.alive){
-    if(!m.root.visible && G.running && !lancer.alive && !isFinite(lancer._spawnT) && isFinite(m._spawnT)){
-      m._spawnT-=dt;
-      if(m._spawnT<=0){
-        const a=Math.random()*Math.PI*2;
-        m.pos.set(Math.sin(a)*8.5, 0, Math.cos(a)*8.5);
-        m.alive=true; m.root.visible=true; m.state='idle'; m.stateT=0; m.thinkT=1.2;
-        m.hp=80; m.maxhp=80; m.posture=m.maxposture;
-        m._armor=true; if(m.J.armor) m.J.armor.visible=true; // wave three: iron over ink
-        m._spawnT=Infinity;
-        inkCloud(m.pos, 20);
-        sfx.big();
-      }
-    }
-    animMinion(dt); m.root.position.copy(m.pos); return;
-  }
-  if(!G.running){ animMinion(dt); return; }
-  const d = dist2D(m.pos, player.pos);
-  const toP = Math.atan2(player.pos.x-m.pos.x, player.pos.z-m.pos.z);
-  m.yaw = angLerp(m.yaw, toP, Math.min(1, 6*dt));
-  m.root.rotation.y = m.yaw;
-  if(m.state==='idle'){ m.thinkT-=dt; if(m.thinkT<=0){ m.state='approach'; m.stateT=0; } }
-  else if(m.state==='approach'){
-    if(d>2.1){ m.pos.x += Math.sin(m.yaw)*2.6*dt; m.pos.z += Math.cos(m.yaw)*2.6*dt;  inkStep(m, Math.sin(m.yaw)*2.6, Math.cos(m.yaw)*2.6, dt, .9); }
-    else { m.state='windup'; m.stateT=0; slashArc(m.pos.clone().setY(.2), 0, 2.4, 6.28, .42, false, 0); sfx.charge(); }
-  }
-  else if(m.state==='windup'){
-    if(m.stateT>=.55){ m.state='slash'; m.stateT=0; m._hit=false;
-      slashArc(m.pos.clone().setY(1.3), m.yaw, 2.6, 2.2, .18, false, 0); }
-  }
-  else if(m.state==='slash'){
-    if(!m._hit && m.stateT>=.1){
-      m._hit=true;
-      if(d<2.9){
-        const dy2=Math.abs(((toP-m.yaw)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI);
-        if(dy2<1.2) hurtPlayer(8, m.pos, m);
-      }
-    }
-    if(m.stateT>=.3){ m.state='recover'; m.stateT=0; }
-  }
-  else if(m.state==='recover'){ if(m.stateT>=.8){ m.state='approach'; m.stateT=0; } }
-  else if(m.state==='stagger'){ if(m.stateT>=1.6){ m.state='approach'; m.stateT=0; } }
-  else if(m.state==='reel'){ if(m.stateT>=1.0){ m.state='approach'; m.stateT=0; } } // parried: guard broken ~1s
-  animMinion(dt);
-  m.root.position.copy(m.pos);
-}
-function animLancer(dt){
-  const J=lancer.J, t=lancer.stateT, s=lancer.state;
-  resetPose(J);
-  lancer.body.position.y = 0; lancer.body.rotation.set(0,0,0);
-  const wob = Math.sin(performance.now()*.0016+4.2);
-  if(s==='idle'){ J.armR.rotation.x = -.5+wob*.04; J.armL.rotation.x = -.25; lancer.body.position.y = wob*.03; J.glaive.rotation.x = .12; } // spear carried upright (ref 4.5s)
-  else if(s==='approach'){
-    const w=performance.now()*.0062;
-    lancer.body.position.y = Math.abs(Math.sin(w))*.07;
-    lancer.body.rotation.z = Math.sin(w)*.045;
-    J.armR.rotation.x = -.45+Math.sin(w)*.08; J.armL.rotation.x = -.3; J.glaive.rotation.x = .12;
-  }
-  else if(s==='windup'){
-    const k=easeOut(clamp(t/.7,0,1));
-    J.armR.rotation.x = -.45-k*.9; // the spear drawn back and high
-    J.glaive.rotation.x = lerp(.12, Math.PI/2, k);
-    lancer.body.rotation.y = -k*.55;
-    lancer.body.position.y = -k*.06;
-  }
-  else if(s==='thrust'){
-    const k=easeInOut(clamp(t/.25,0,1));
-    J.armR.rotation.x = -1.35+k*2.05; // snaps level, the point shoots forward
-    J.glaive.rotation.x = Math.PI/2;
-    lancer.body.rotation.y = -.55+k*1.1;
-  }
-  else if(s==='recover'){ J.armR.rotation.x = .7-(.7+.5)*clamp(t/.9,0,1); J.glaive.rotation.x = Math.PI/2; }
-  else if(s==='stagger'||s==='reel'){
-    lancer.body.rotation.z = Math.sin(t*20)*.05*(1-t/1.8);
-    lancer.body.position.y = -.12;
-    J.glaive.rotation.x = Math.PI/2;
-    J.armL.rotation.z = .5; J.armR.rotation.z = -.5;
-  }
-  else if(s==='dead'){
-    const k=easeOut(clamp(t/.9,0,1));
-    J.glaive.rotation.x = Math.PI/2;
-    lancer.body.position.y = -k*.5; lancer.body.rotation.x = -k*1.35;
-  }
-}
-function updateLancer(dt){
-  const m=lancer;
-  m.stateT+=dt;
-  if(!m.alive){
-    if(!m.root.visible && G.running && !minion.alive && isFinite(m._spawnT)){
-      m._spawnT-=dt;
-      if(m._spawnT<=0){
-        const a=Math.random()*Math.PI*2;
-        m.pos.set(Math.sin(a)*8.5, 0, Math.cos(a)*8.5);
-        m.alive=true; m.root.visible=true; m.state='idle'; m.stateT=0; m.thinkT=1.6;
-        m.hp=m.maxhp; m.posture=m.maxposture;
-        m._spawnT=Infinity;
-        inkCloud(m.pos, 20);
-        sfx.big();
-      }
-    }
-    animLancer(dt); m.root.position.copy(m.pos); return;
-  }
-  if(!G.running){ animLancer(dt); return; }
-  const d = dist2D(m.pos, player.pos);
-  const toP = Math.atan2(player.pos.x-m.pos.x, player.pos.z-m.pos.z);
-  m.yaw = angLerp(m.yaw, toP, Math.min(1, 5*dt));
-  m.root.rotation.y = m.yaw;
-  if(m.state==='idle'){ m.thinkT-=dt; if(m.thinkT<=0){ m.state='approach'; m.stateT=0; } }
-  else if(m.state==='approach'){
-    if(d>3.1){ m.pos.x += Math.sin(m.yaw)*2.2*dt; m.pos.z += Math.cos(m.yaw)*2.2*dt;  inkStep(m, Math.sin(m.yaw)*2.2, Math.cos(m.yaw)*2.2, dt, 1); }
-    else { m.state='windup'; m.stateT=0; slashArc(m.pos.clone().setY(.2), m.yaw, 3.6, .5, .45, false, 0); sfx.charge(); }
-  }
-  else if(m.state==='windup'){
-    if(m.stateT>=.7){ m.state='thrust'; m.stateT=0; m._hit=false;
-      slashArc(m.pos.clone().setY(1.3), m.yaw, 3.6, .9, .15, false, 0); }
-  }
-  else if(m.state==='thrust'){
-    if(!m._hit && m.stateT>=.12){
-      m._hit=true;
-      if(d<3.9){
-        const dy2=Math.abs(((toP-m.yaw)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI);
-        if(dy2<.6) hurtPlayer(10, m.pos, m);
-      }
-    }
-    if(m.stateT<.25){ m.pos.x += Math.sin(m.yaw)*3.2*dt; m.pos.z += Math.cos(m.yaw)*3.2*dt; } // the lunge behind the poin inkStep(m, Math.sin(m.yaw)*3.2, Math.cos(m.yaw)*3.2, dt, 1, .8); } // the lunge behind the point
-    if(m.stateT>=.3){ m.state='recover'; m.stateT=0; }
-  }
-  else if(m.state==='recover'){ if(m.stateT>=.9){ m.state='approach'; m.stateT=0; } }
-  else if(m.state==='stagger'){ if(m.stateT>=1.8){ m.state='approach'; m.stateT=0; } }
-  else if(m.state==='reel'){ if(m.stateT>=1.0){ m.state='approach'; m.stateT=0; } } // parried: guard broken ~1s
-  animLancer(dt);
-  m.root.position.copy(m.pos);
-}
 function updateBoss(dt){
   const b = boss;
   const WINDUPS = {windup_spin:.7, windup_slam:.55, windup_iai:.75, windup_wave:.6, windup_twin:.5, windup_twin2:.34};
-  b.stateT += dt * (WINDUPS[b.state] ? b._wspeed : 1);
+  b.stateT += dt * ((b.phase===2 && WINDUPS[b.state]) ? b._wspeed : 1);
   if(b._parryCD>0) b._parryCD -= dt;
   // timing ring: contracts over the final beat of a windup; a feint makes it vanish
   const T = WINDUPS[b.state];
@@ -2821,12 +1936,10 @@ function updateBoss(dt){
     if(b._ringK===undefined){ sfx.ringTick(0); b._ringK=0; }
     if(k>.55 && b._ringK<.55){ sfx.ringTick(1); b._ringK=1; }
     timeRing.visible = true;
-    const bg=scene.background, bgLum=bg?(bg.r*.2126+bg.g*.7152+bg.b*.0722):1;
-    timeRing.material.color.setHex(bgLum<.45 ? 0xe8dfc8 : 0x16110b); // pale ink on dark ground, dark ink on paper
     timeRing.position.set(b.pos.x, .075, b.pos.z);
-    const s = 2.6 - k*.98; // ends at 1.62 - the band must finish outside the robe silhouette
+    const s = 2.6 - k*1.05; // ends at 1.55 - the band must finish outside the robe silhouette
     timeRing.scale.set(s, s, 1);
-    timeRing.material.opacity = .62 + .34*k;
+    timeRing.material.opacity = .5 + .4*k;
   } else { timeRing.visible = false; b._ringK=undefined; }
   if(!b.alive){ animBoss(dt); b.root.position.copy(b.pos); return; }
   const d = dist2D(b.pos, player.pos);
@@ -2868,7 +1981,6 @@ function updateBoss(dt){
       if(d > 3.6){
         b.pos.x += Math.sin(b.yaw)*2.1*dt;
         b.pos.z += Math.cos(b.yaw)*2.1*dt;
-        inkStep(b, Math.sin(b.yaw)*2.1, Math.cos(b.yaw)*2.1, dt, 1.35, .85); // the hem drags ink
         if(b.state!=='walk') bossSetState('walk');
       } else if(b.state!=='idle') bossSetState('idle');
       if(b.thinkT<=0){
@@ -2895,10 +2007,6 @@ function updateBoss(dt){
       b.yaw = angLerp(b.yaw, toP, .2);
       if(b.stateT>=.6) bossSetState('idle');
       break;
-    case 'reel': // cut-parried: guard broken ~1s, takes double ink
-      b.yaw = angLerp(b.yaw, toP, .03);
-      if(b.stateT>=1.0) bossSetState('idle');
-      break;
     case 'counter':
       if(!b._counterHit && b.stateT>=.2){
         b._counterHit=true;
@@ -2912,7 +2020,6 @@ function updateBoss(dt){
       b.yaw = angLerp(b.yaw, toP, .06);
       if(b._feint && b.stateT>=.42){ b._feintFrom='spin'; bossSetState('feint_hold'); sfx.dodge(); break; }
       if(b.stateT>=.7){ bossSetState('spin');
-        dashSmoke(b.pos, b.yaw+Math.PI, 3);
         slashArc(b.pos.clone().setY(1.4), b.yaw, 3.9, 6.28, .45, false);
         sfx.whooshBig();
         // hit check mid-spin handled next state
@@ -2967,15 +2074,11 @@ function updateBoss(dt){
           clamp(player.pos.x + Math.sin(toP)*-overshoot, -ARENA_R+1.5, ARENA_R-1.5), 0,
           clamp(player.pos.z + Math.cos(toP)*-overshoot, -ARENA_R+1.5, ARENA_R-1.5));
         bossSetState('leap');
-        dashSmoke(b.pos, toP, 3);
-        leapTrail(b.leapFrom, b.leapTo);
       }
       break;
     case 'leap': {
       const k = clamp(b.stateT/.55, 0, 1);
       b.pos.lerpVectors(b.leapFrom, b.leapTo, k);
-      b._puffT=(b._puffT||0)-dt;
-      if(b._puffT<=0 && k>.15 && k<.95){ b._puffT=.11; inkPuff(b.pos.clone(), .9+Math.random()*.3, {tint:0x6f6653, op:.5, life:1.3, rise:.25, y0:1.2}); } // round cloud puffs trail the arc (ref-8)
       if(b.stateT>=.55){
         bossSetState('slam');
         groundSplat(b.pos.x, b.pos.z, 2.6);
@@ -3092,16 +2195,9 @@ function updateBoss(dt){
 
 /* ================= audio (tiny synth) ================= */
 const sfx = (()=>{
-  let ac = null, master = null, muted = false;
-  try{ muted = localStorage.getItem('issen-mute')==='1'; }catch(e){}
+  let ac = null;
   let windG=null, windF=null, rustleG=null, windCur=.05, rustleCur=0, rustleTarget=0, rustleT=0;
-  const ctx = ()=>{
-    if(!ac){
-      ac = new (window.AudioContext||window.webkitAudioContext)();
-      master = ac.createGain(); master.gain.value = muted?0:1; master.connect(ac.destination);
-    }
-    return ac;
-  };
+  const ctx = ()=>{ if(!ac) ac = new (window.AudioContext||window.webkitAudioContext)(); return ac; };
   function noise(dur, f0, f1, vol=.2, type='bandpass'){
     try{
       const a=ctx(), n=a.sampleRate*dur, buf=a.createBuffer(1,n,a.sampleRate);
@@ -3114,7 +2210,7 @@ const sfx = (()=>{
       const g=a.createGain();
       g.gain.setValueAtTime(vol, a.currentTime);
       g.gain.exponentialRampToValueAtTime(.001, a.currentTime+dur);
-      src.connect(f); f.connect(g); g.connect(master||a.destination);
+      src.connect(f); f.connect(g); g.connect(a.destination);
       src.start();
     }catch(e){}
   }
@@ -3127,55 +2223,23 @@ const sfx = (()=>{
       o.frequency.exponentialRampToValueAtTime(Math.max(30,f1), a.currentTime+dur);
       g.gain.setValueAtTime(vol, a.currentTime);
       g.gain.exponentialRampToValueAtTime(.001, a.currentTime+dur);
-      o.connect(g); g.connect(master||a.destination);
+      o.connect(g); g.connect(a.destination);
       o.start(); o.stop(a.currentTime+dur);
     }catch(e){}
   }
-  // --- sparse duel music: shamisen-style plucks + taiko, tied to combat state ---
-  const PENTA=[146.83, 174.61, 196.00, 220.00, 261.63]; // D F G A C - minor pentatonic
-  let musT=6, musQueue=[];
-  function pluck(f0, vol=.05){
-    window._qaTones=(window._qaTones||0)+1;
-    try{
-      const a=ctx(), t=a.currentTime;
-      for(const det of [1, 1.007]){
-        const o=a.createOscillator(); o.type='sawtooth';
-        o.frequency.setValueAtTime(f0*det, t);
-        o.frequency.exponentialRampToValueAtTime(f0*det*.982, t+.3);
-        const f=a.createBiquadFilter(); f.type='bandpass'; f.Q.value=1.3;
-        f.frequency.setValueAtTime(f0*3.6, t);
-        f.frequency.exponentialRampToValueAtTime(Math.max(220,f0*1.5), t+.26);
-        const g=a.createGain();
-        g.gain.setValueAtTime(vol, t);
-        g.gain.exponentialRampToValueAtTime(.001, t+.34);
-        o.connect(f); f.connect(g); g.connect(master||a.destination);
-        o.start(t); o.stop(t+.36);
-      }
-      noise(.025, 2400, 1500, vol*.45); // the bite of the plectrum
-    }catch(e){}
-  }
-  function taiko(vol=.13){
-    try{
-      tone(105, 44, .36, vol, 'sine');
-      noise(.13, 210, 75, vol*.6, 'lowpass');
-      window.__taikos=(window.__taikos||0)+1;
-    }catch(e){}
-  }
   return {
-    whoosh:()=>noise(.22, 900, 220, .14),
-    whooshBig:()=>noise(.4, 500, 120, .18),
-    hit:()=>{ noise(.13, 1100, 240, .14); tone(160, 60, .14, .13, 'triangle'); tone(72, 38, .22, .12, 'sine'); }, // body under the thock: low thump, highs softened, same total level
-    slam:()=>{ noise(.3, 300, 60, .22, 'lowpass'); tone(90, 40, .3, .18, 'sine'); },
-    dodge:()=>noise(.18, 1400, 500, .09),
-    heal:()=>tone(600, 1200, .4, .07),
-    poof:()=>noise(.35, 400, 90, .16, 'lowpass'),
-    charge:()=>tone(120, 240, .3, .06, 'sawtooth'),
-    ringTick:(p=0)=>tone(300+p*170, 250+p*170, .07, .05, 'square'),
-    parry:()=>{ tone(1650, 1200, .12, .09, 'triangle'); tone(2000, 1750, .07, .04, 'sine'); noise(.07, 2800, 1500, .03); taiko(.07); },
-    drum:()=>{ tone(82, 36, .7, .22, 'sine'); noise(.18, 240, 70, .13, 'lowpass'); },
-    big:()=>{ noise(.6, 800, 80, .22, 'lowpass'); tone(70, 30, .6, .2, 'sine'); },
-    crack:()=>{ noise(.09, 1900, 600, .15); tone(880, 220, .09, .1, 'triangle'); },
-    clank:()=>{ tone(1150, 780, .08, .08, 'square'); noise(.05, 2200, 1200, .04); },
+    whoosh:()=>noise(.22, 900, 220, .16),
+    whooshBig:()=>noise(.4, 500, 120, .22),
+    hit:()=>{ noise(.12, 2200, 300, .25); tone(160, 60, .14, .2, 'triangle'); },
+    slam:()=>{ noise(.3, 300, 60, .3, 'lowpass'); tone(90, 40, .3, .25, 'sine'); },
+    dodge:()=>noise(.18, 1400, 500, .1),
+    heal:()=>tone(600, 1200, .4, .08),
+    poof:()=>noise(.35, 400, 90, .2, 'lowpass'),
+    charge:()=>tone(120, 240, .3, .07, 'sawtooth'),
+    ringTick:(p=0)=>tone(300+p*170, 250+p*170, .07, .055, 'square'),
+    drum:()=>{ tone(82, 36, .7, .3, 'sine'); noise(.18, 240, 70, .18, 'lowpass'); },
+    big:()=>{ noise(.6, 800, 80, .3, 'lowpass'); tone(70, 30, .6, .3, 'sine'); },
+    crack:()=>{ noise(.09, 3400, 900, .24); tone(1150, 260, .09, .16, 'square'); },
     wind:()=>{
       try{
         const a=ctx();
@@ -3189,7 +2253,7 @@ const sfx = (()=>{
         const lfo=a.createOscillator(); lfo.frequency.value=.09;
         const lg=a.createGain(); lg.gain.value=.025;
         lfo.connect(lg); lg.connect(g.gain);
-        src.connect(f); f.connect(g); g.connect(master||a.destination);
+        src.connect(f); f.connect(g); g.connect(a.destination);
         src.start(); lfo.start();
         // bamboo rustle: high bandpassed noise, amplitude fluttered in tick()
         const rb=a.createBuffer(1,n,a.sampleRate), rch=rb.getChannelData(0);
@@ -3197,13 +2261,11 @@ const sfx = (()=>{
         const rsrc=a.createBufferSource(); rsrc.buffer=rb; rsrc.loop=true;
         const rf=a.createBiquadFilter(); rf.type='bandpass'; rf.frequency.value=4200; rf.Q.value=.8;
         const rg=a.createGain(); rg.gain.value=0;
-        rsrc.connect(rf); rf.connect(rg); rg.connect(master||a.destination);
+        rsrc.connect(rf); rf.connect(rg); rg.connect(a.destination);
         rsrc.start();
         windG=g; windF=f; rustleG=rg;
       }catch(e){}
     },
-    setMuted:(m)=>{ muted=!!m; try{ localStorage.setItem('issen-mute', muted?'1':'0'); }catch(e){} if(master) master.gain.value = muted?0:1; },
-    isMuted:()=>muted,
     // reactive control: call every frame with fight intensity 0..1
     tick:(dt, intense)=>{
       try{
@@ -3216,22 +2278,6 @@ const sfx = (()=>{
         if(rustleT<=0){ rustleT=.12+Math.random()*.3; rustleTarget = Math.random()<.75 ? Math.random()*.02 : .05+Math.random()*.04; }
         rustleCur += (rustleTarget-rustleCur)*Math.min(1, 7*dt);
         if(rustleG) rustleG.gain.value = rustleCur*(.6+intense*.9);
-        // sparse duel music: phrases only while the duel runs hot, sim-time queued so QA.step stays deterministic
-        if(G.running && intense>=.45){
-          musT-=dt;
-          if(musT<=0){
-            const n=1+((Math.random()*(intense>.75?3:2))|0);
-            for(let i=0;i<n;i++) musQueue.push({at:G.time+i*(.16+Math.random()*.18), f:PENTA[(Math.random()*PENTA.length)|0]});
-            if(intense>.75 && Math.random()<.55) musQueue.push({at:G.time-.001, tk:1}); // low taiko pulse opens a hot phrase
-            musT=(10+Math.random()*14)*(1.15-intense*.5); // roughly 8-20s between phrases, tighter when hot
-          }
-        } else if(G.running && !G.over){
-          musT-=dt; // the standoff still breathes: a rare, softer note in the quiet
-          if(musT<=0){ musQueue.push({at:G.time, f:PENTA[(Math.random()*PENTA.length)|0], soft:1}); musT=14+Math.random()*10; }
-        } else if(musT<3) musT=3;
-        let _pl=0;
-        while(musQueue.length && musQueue[0].at<=G.time){ const q=musQueue.shift(); if(q.tk){ taiko(.07); } else { pluck(q.f, q.soft? .026+Math.random()*.01 : .04+Math.random()*.018); _pl++; } }
-        if(_pl) window.__plucks=(window.__plucks||0)+_pl;
         window.__windDbg = {wind:+windCur.toFixed(4), rustle:+rustleCur.toFixed(4), freq:Math.round(windF.frequency.value), ac:ac?ac.state:'none'};
       }catch(e){}
     },
@@ -3253,7 +2299,7 @@ const el = id=>document.getElementById(id);
 const hud = {
   time: el('timeval'), hpFill: document.querySelector('#hpbar .fill'),
   hpT: el('hp-t'), stamFill: document.querySelector('#stambar .fill'), stamT: el('stam-t'),
-  bossBars: el('bossbars'), minBars: el('minbars'), minHpFill: document.querySelector('#min-hp .fill'), minHpT: el('min-hp-t'), bossHpFill: document.querySelector('#boss-hp .fill'),
+  bossBars: el('bossbars'), bossHpFill: document.querySelector('#boss-hp .fill'),
   bossHpT: el('boss-hp-t'), postFill: document.querySelector('#boss-posture .fill'),
   postT: el('boss-posture-t'),
   pips: [el('pip0'),el('pip1'),el('pip2'),el('pip3')],
@@ -3547,34 +2593,6 @@ function kanjiFlash(ch, scale=1){
   hud.kanji.style.display='block'; kanjiT = 1;
 }
 const projV = new THREE.Vector3();
-const projW = new THREE.Vector3();
-// screen-space body capsules for the four fighters: bars fade instead of smearing across a nearer body
-function bodyCapsules(except){
-  const out=[];
-  // hTop: crown height (kasa bosses are taller than bare heads); wScale: kasa brim is wider than a body
-  const chars=[[player,2.2,1],[boss,3.0,1.6],[minion,2.4,1],[lancer,2.6,1.1]];
-  for(const [ch,hTop,wS] of chars){
-    if(ch===except || !ch.root || !ch.root.visible) continue;
-    if(ch.alive===false) continue;
-    projW.copy(ch.pos); projW.y += hTop; projW.project(camera);
-    if(projW.z>=1) continue;
-    const sx=(projW.x*.5+.5)*innerWidth, syTop=(-projW.y*.5+.5)*innerHeight;
-    projW.copy(ch.pos); projW.project(camera);
-    const syBot=(-projW.y*.5+.5)*innerHeight;
-    const dist=camera.position.distanceTo(ch.pos);
-    const halfW=Math.max(26, Math.min(150, 620/dist*wS));
-    out.push({sx, syTop, syBot, dist, halfW});
-  }
-  return out;
-}
-// fade a bar when a strictly nearer body crosses its rect (view-axis alignment)
-function barOcclusionFade(bx, by, w, h, ownerDist, bodies){
-  const cx=bx+w/2, cy=by+h/2;
-  for(const b of bodies){
-    if(b.dist < ownerDist-1.2 && Math.abs(b.sx-cx) < b.halfW+w*.42 && cy > b.syTop-14 && cy < b.syBot+6) return .25;
-  }
-  return 1;
-}
 function updateHUD(dt){
   document.body.classList.toggle('prestart', !G.running && !G.over);
   const t = Math.max(0, G.time);
@@ -3587,7 +2605,6 @@ function updateHUD(dt){
   hud.stamT.textContent = `${Math.floor(player.stam)}/100`;
   hud.pips.forEach((p,i)=>p.classList.toggle('off', i>=player.pips));
   // boss bars follow boss on screen
-  let _bbx=0,_bby=0,_bShow=false;
   if(boss.root.visible && boss.alive){
     projV.copy(boss.pos); projV.y += 2.95; // above the kasa crown, clears the brim when tipped
     projV.project(camera);
@@ -3599,34 +2616,10 @@ function updateHUD(dt){
         hud.bossBars.style.opacity = edge>.8 ? Math.max(0,1-(edge-.8)/.32).toFixed(2) : '1';
         const bx=Math.max(6, Math.min(innerWidth-136, (projV.x*.5+.5)*innerWidth-65));
         const by=Math.max(6, Math.min(innerHeight-40, (-projV.y*.5+.5)*innerHeight-35)); // 27px bar block + 8px gap above the crown, pitch-independent
-        _bbx=bx; _bby=by; _bShow=true;
-        const _bf=barOcclusionFade(bx,by,132,30,camera.position.distanceTo(boss.pos),bodyCapsules(boss));
-        if(_bf<1) hud.bossBars.style.opacity=(parseFloat(hud.bossBars.style.opacity||'1')*_bf).toFixed(2);
         hud.bossBars.style.transform = `translate(${bx|0}px, ${by|0}px)`;
       }
     } else hud.bossBars.style.display='none';
   } else hud.bossBars.style.display='none';
-  const wave2 = (minion.root.visible && minion.alive) ? minion : ((lancer.root.visible && lancer.alive) ? lancer : null);
-  if(wave2){
-    projV.copy(wave2.pos); projV.y += 2.4;
-    projV.project(camera);
-    if(projV.z<1){
-      const edge=Math.max(Math.abs(projV.x), Math.abs(projV.y));
-      if(edge>1.12) hud.minBars.style.display='none';
-      else{
-        hud.minBars.style.display='block';
-        hud.minBars.style.opacity = edge>.8 ? Math.max(0,1-(edge-.8)/.32).toFixed(2) : '1';
-        const bx=Math.max(6, Math.min(innerWidth-116, (projV.x*.5+.5)*innerWidth-55));
-        let by=Math.max(6, Math.min(innerHeight-30, (-projV.y*.5+.5)*innerHeight-25));
-        if(_bShow && Math.abs(bx-_bbx)<130 && Math.abs(by-_bby)<34) by=Math.max(6, Math.min(innerHeight-30, _bby+38)); // never stack on the boss's bars
-        const _mf=barOcclusionFade(bx,by,112,28,camera.position.distanceTo(wave2.pos),bodyCapsules(wave2));
-        if(_mf<1) hud.minBars.style.opacity=(parseFloat(hud.minBars.style.opacity||'1')*_mf).toFixed(2);
-        hud.minBars.style.transform = `translate(${bx|0}px, ${by|0}px)`;
-      }
-    } else hud.minBars.style.display='none';
-  } else hud.minBars.style.display='none';
-  hud.minHpFill.style.width = ((wave2?wave2.hp/wave2.maxhp:0)*100)+'%';
-  hud.minHpT.textContent = wave2 ? `${Math.ceil(wave2.hp)}/${wave2.maxhp}` : '';
   hud.bossHpFill.style.width = (boss.hp/boss.maxhp*100)+'%';
   hud.bossHpT.textContent = `${Math.ceil(boss.hp)}/${boss.maxhp}`;
   hud.postFill.style.width = (boss.posture/boss.maxposture*100)+'%';
@@ -3699,7 +2692,7 @@ addEventListener('touchstart', e=>{
     if(t.clientX < innerWidth*.45 && joyId===null){
       joyId=t.identifier; joyBase={x:t.clientX,y:t.clientY};
       joy.style.display='block';
-      joy.style.left=(t.clientX-70)+'px'; joy.style.top=(t.clientY-70)+'px';
+      joy.style.left=(t.clientX-55)+'px'; joy.style.top=(t.clientY-55)+'px';
     } else if(camId===null){
       camId=t.identifier; camLast={x:t.clientX,y:t.clientY};
     }
@@ -3709,9 +2702,9 @@ addEventListener('touchmove', e=>{
   e.preventDefault();
   for(const t of e.changedTouches){
     if(t.identifier===joyId){
-      const dx=clamp(t.clientX-joyBase.x,-52,52), dy=clamp(t.clientY-joyBase.y,-52,52);
+      const dx=clamp(t.clientX-joyBase.x,-40,40), dy=clamp(t.clientY-joyBase.y,-40,40);
       knob.style.left=(35+dx)+'px'; knob.style.top=(35+dy)+'px';
-      joyIn.x=dx/52; joyIn.z=-dy/52;
+      joyIn.x=dx/40; joyIn.z=-dy/40;
     } else if(t.identifier===camId){
       G.camYaw -= (t.clientX-camLast.x)*.008;
       G.camPitch = clamp(G.camPitch + (t.clientY-camLast.y)*.006, .08, 1.0);
@@ -3730,75 +2723,28 @@ addEventListener('touchend', e=>{
 el('btn-atk').addEventListener('touchstart', e=>{e.preventDefault();doAttack();},{passive:false});
 el('btn-dodge').addEventListener('touchstart', e=>{e.preventDefault();doDodge();},{passive:false});
 el('btn-heal').addEventListener('touchstart', e=>{e.preventDefault();doHeal();},{passive:false});
-
-// sound toggle: 音 on, 黙 muted; persists across reloads
-const muteBtn = el('mutebtn');
-function reflectMute(){ const m=sfx.isMuted(); muteBtn.textContent = m?'黙':'音'; muteBtn.classList.toggle('off', m); }
-muteBtn.addEventListener('click', e=>{ e.stopPropagation(); sfx.setMuted(!sfx.isMuted()); reflectMute(); });
-muteBtn.addEventListener('touchstart', e=>{ e.stopPropagation(); e.preventDefault(); sfx.setMuted(!sfx.isMuted()); reflectMute(); },{passive:false});
-const engBtn = el('enginebtn');
-const goGodot = e=>{ e.stopPropagation(); location.href = './godot/'; };
-engBtn.addEventListener('click', goGodot);
-engBtn.addEventListener('touchstart', e=>{ e.stopPropagation(); e.preventDefault(); goGodot(e); },{passive:false});
-addEventListener('keydown', e=>{ if(e.code==='KeyM' && !e.repeat){ sfx.setMuted(!sfx.isMuted()); reflectMute(); } });
-reflectMute();
 el('startscreen').addEventListener('click', startOrRetry);
-// chapter seals: tap to choose, sealed chapters wait for the cut that earns them
-function renderChapters(){
-  const line=el('chapline');
-  document.querySelectorAll('.chapseal').forEach(seal=>{
-    const c=+seal.dataset.ch;
-    seal.classList.toggle('sel', c===PROGRESS.sel);
-    seal.classList.toggle('locked', !chUnlocked(c));
-  });
-  const cd=CHAPTERS[PROGRESS.sel];
-  line.textContent = cd.line + (PROGRESS.stance!=='none' ? ' · '+STANCES[PROGRESS.stance].line : '');
-}
-document.querySelectorAll('.chapseal').forEach(seal=>{
-  seal.addEventListener('click', e=>{
-    e.stopPropagation();
-    const c=+seal.dataset.ch;
-    if(!chUnlocked(c)){ const line=el('chapline'); line.textContent='sealed - cut down the chapter before it'; return; }
-    PROGRESS.sel=c; PROGRESS.save(); renderChapters();
-  });
-});
-function renderStances(){
-  document.querySelectorAll('.stanceseal').forEach(seal=>{
-    const st=seal.dataset.st;
-    seal.classList.toggle('sel', st===PROGRESS.stance);
-    seal.classList.toggle('locked', !stUnlocked(st));
-  });
-}
-document.querySelectorAll('.stanceseal').forEach(seal=>{
-  seal.addEventListener('click', e=>{
-    e.stopPropagation();
-    const st=seal.dataset.st;
-    const line=el('chapline');
-    if(!stUnlocked(st)){ line.textContent='sealed - the chapter that teaches it waits'; return; }
-    PROGRESS.stance=st; PROGRESS.save(); renderStances();
-    line.textContent = CHAPTERS[PROGRESS.sel].line+' · '+STANCES[st].line;
-  });
-});
-renderChapters(); renderStances();
 el('endscreen').addEventListener('click', startOrRetry);
+// a11y: those screens are divs, so a keyboard user could not begin, retry or change the brush.
+// Enter and space activate them. Space is the dodge key in play, so this only fires while a
+// screen is up; during the duel both screens are hidden and the handler returns untouched.
+document.addEventListener('keydown', e=>{
+  if(e.key!=='Enter' && e.key!==' ' && e.key!=='Spacebar') return;
+  const t = e.target;
+  if(t && (t.tagName==='INPUT' || t.tagName==='TEXTAREA' || t.tagName==='BUTTON')) return;
+  if(t && t.id==='qtoggle'){ e.preventDefault(); t.click(); return; }
+  const ss = el('startscreen'), es = el('endscreen');
+  if((ss && !ss.classList.contains('hidden')) || (es && !es.classList.contains('hidden'))){ e.preventDefault(); startOrRetry(); }
+});
 
 /* ================= flow ================= */
 function resetFight(){
   player.pos.set(0,0,3.5); player.yaw=Math.PI; player.hp=100; player.stam=100; player.pips=4;
   player.state='idle'; player.stateT=0; player.vel.set(0,0,0); player.iframe=0; player._lastAtkEnd=0; player.queuedAtk=false;
-  player.atkLog=[]; G.cleanStreak=0; G.camPush=0; G.camNudge=0; player.regenDelay=0; player._landed=false; player._dodgeAt=-9; player.counterT=0; boss._parryCD=0; boss._counterHit=false; boss._bowed=false; boss._engaged=false; boss.phase=1; boss._wspeed=1; boss._iaiChain=false; boss.J.eyes.visible=false;
-  boss.pos.set(0,0,-7); boss.maxhp = G.chapter===1?140:185; boss.hp=boss.maxhp; boss.posture=130; boss.alive=true;
-  boss._wspeed = G.chapter===2?1.15:1; boss._phaseLock = G.chapter===1; // the chapters flavor him: shorter first, faster second
-  // the iron hall reads colder: ash-paper air over the same ground
-  scene.background.set(G.chapter===3?0xd9d3c0:0xece1c2);
-  scene.fog.color.set(G.chapter===3?0xd3cdb8:0xe7dcbd);
-  boss.root.scale.setScalar(1.1*(G.chapter===3?1.08:1)); // larger read + iron bulk
-  minion.pos.set(3.4,0,-8.6); minion.hp=70; minion.posture=50; minion.alive=true; minion._hit=false;
-  minion.root.visible=true; minion.state='idle'; minion.stateT=0; minion.thinkT=3.2;
-  lancer.pos.set(-9.5,0,-9.5); lancer.hp=90; lancer.posture=70; lancer.alive=false; lancer._hit=false; lancer._spawnT=Infinity;
-  lancer.root.visible=false; lancer.state='idle'; lancer.stateT=0; lancer.thinkT=1.6;
+  player.atkLog=[]; player.regenDelay=0; player._landed=false; player._dodgeAt=-9; player.counterT=0; boss._parryCD=0; boss._counterHit=false; boss._bowed=false; boss._engaged=false; boss.phase=1; boss._wspeed=1; boss._iaiChain=false; boss.J.eyes.visible=false;
+  boss.pos.set(0,0,-7); boss.hp=185; boss.posture=130; boss.alive=true;
   boss.root.visible=false; boss.state='vanish'; boss.stateT=.2; boss.thinkT=1.2;
-  inkCloud(boss.pos, 13); // lighter reset cloud: early telegraphs must stay readable through it
+  inkCloud(boss.pos, 22);
   G.time=0; G.over=false; G.intro=0; G.timeScale=1; G.hitstop=0; G.slowmo=0; kanjiT=0; hud.kanji.style.display='none';
   G.camYaw=Math.PI; G.camPitch=.8;
 }
@@ -3806,10 +2752,7 @@ function startOrRetry(){
   document.body.classList.remove('endui');
   el('startscreen').classList.add('hidden');
   el('endscreen').classList.add('hidden');
-  if(G._lastWin){ const nx=Math.min(3, (G.chapter||1)+1); if(nx!==G.chapter && chUnlocked(nx)) PROGRESS.sel=nx; G._lastWin=false; PROGRESS.save(); }
-  G.chapter=PROGRESS.sel;
   resetFight();
-  kanjiFlash(CHAPTERS[G.chapter].kanji, .9); // the chapter's seal opens the duel
   G.running=true;
   G.intro=2.4; boss.thinkT=2.4; // duel-intro camera sweep; boss holds the standoff
   sfx.heal(); // unlock audio on gesture
@@ -3858,25 +2801,8 @@ function endGame(win){
   ek.style.backgroundImage = 'url('+strokeKanji(eCh, eCol, 1)+')';
   const eIv = setInterval(()=>{ if(++ef>eStrokes){ clearInterval(eIv); return; } ek.style.backgroundImage='url('+strokeKanji(eCh, eCol, ef)+')'; }, 150);
   el('endtitle').textContent = win ? 'VICTORY' : 'FALLEN';
-  el('endprompt').textContent = win
-    ? (G.chapter<3 ? '- tap - chapter '+['two','three'][G.chapter-1]+' waits -' : '- tap to walk it again -')
-    : '- tap to try again -';
   const t=G.time, mm=String(Math.floor(t/60)).padStart(2,'0'), ss=(t%60).toFixed(2).padStart(5,'0');
-  let note='';
-  if(win){
-    G._lastWin=true;
-    const notes=[];
-    if(!PROGRESS.beaten[G.chapter]){
-      PROGRESS.beaten[G.chapter]=true;
-      if(G.chapter===1 && !PROGRESS.iai){ PROGRESS.iai=true; notes.push('stance 居合 iai'); }
-      if(G.chapter===2 && !PROGRESS.tetsu){ PROGRESS.tetsu=true; notes.push('stance 鉄 tetsu'); }
-      const nx=G.chapter+1;
-      if(nx<=3 && chUnlocked(nx)) notes.push('chapter '+CHAPTERS[nx].name.toLowerCase()+' unlocked');
-    }
-    if(notes.length) note=' · '+notes.join(' · ');
-    PROGRESS.save();
-  }
-  el('endtime').textContent = win ? `Time ${mm}:${ss}${note}` : '';
+  el('endtime').textContent = win ? `Time ${mm}:${ss}` : '';
   ['endtitle','endtime'].forEach((id,i)=>{const e=el(id); e.classList.remove('estag'); void e.offsetHeight; e.style.animationDelay=(.9+i*.3)+'s'; e.classList.add('estag');});
   setTimeout(()=>el('endscreen').classList.remove('hidden'), 600);
 }
@@ -3897,10 +2823,6 @@ function updateCamera(dt){
     const yaw=G.camYaw+(1-e)*1.15, pitch=.12+e*.43, dist=7.2+e*2.6;
     camera.position.set(player.pos.x-Math.sin(yaw)*dist*Math.cos(pitch), Math.max(.5,1.0+Math.sin(pitch)*8.0), player.pos.z-Math.cos(yaw)*dist*Math.cos(pitch));
     camera.lookAt(player.pos.x+Math.sin(G.camYaw)*2.2, 1.1, player.pos.z+Math.cos(G.camYaw)*2.2);
-    // anti-eclipse during the sweep: his opening charge crosses the camera arc - ghost him past, never a wall of robe
-    const bdI=Math.hypot(camera.position.x-boss.pos.x,(camera.position.y-1.2)*.7,camera.position.z-boss.pos.z);
-    const fI=Math.min(1,Math.max(.16,(bdI-1.6)/1.8));
-    for(const m of boss._fadeMats){ if(m.isShaderMaterial) m.uniforms.uFade.value=fI; else m.opacity=(m.userData.baseOp??1)*fI; }
     return;
   }
   if(G.camDrag>0) G.camDrag-=dt;
@@ -3909,14 +2831,11 @@ function updateCamera(dt){
     // cinematic pitch: low and close during the duel, high when separated
     if(G.running && boss.root.visible){
       const d = dist2D(player.pos, boss.pos);
-      const target = clamp(.62 + (d-3.5)*.08, .62, .94);
+      const target = clamp(.40 + (d-3.5)*.085, .40, .92);
       G.camPitch += (target - G.camPitch) * Math.min(1, 1.6*dt);
     }
   }
-  let dist = (document.body.classList.contains('coarse')?10.6:9.0), h = 1.2 + Math.sin(G.camPitch)*8.0;
-  h += Math.sin(G.time*.55)*.07; G.camYaw += Math.sin(G.time*.31)*.00035; // the camera breathes between exchanges
-  if(G.camPush>0){ G.camPush-=dt; const pk=Math.min(1,G.camPush*2.2); dist*=(1-.16*pk); h-=1.2*pk; } // finisher: the camera leans in low
-  if(G.camNudge>0){ G.camNudge-=dt*3.2; const nk=Math.min(1,Math.max(0,G.camNudge*4.5)); dist*=(1-.055*nk); } // connect: the camera settles into the cut
+  const dist = (document.body.classList.contains('coarse')?11.4:9.8), h = 1.2 + Math.sin(G.camPitch)*8.0;
   const cx = player.pos.x - Math.sin(G.camYaw)*dist*Math.cos(G.camPitch);
   const cz = player.pos.z - Math.cos(G.camYaw)*dist*Math.cos(G.camPitch);
   let shakeX=0, shakeY=0;
@@ -3952,30 +2871,21 @@ function updateCamera(dt){
 /* ================= main loop ================= */
 let last = performance.now();
 function loop(now){
-  window.QA = {player, boss, minion, lancer, G, arcs, ribbons, ghosts, decals, parts, puffs, leaves, shards, fgStalks, timeRing, camera, scene, inkCloud, inkPuff,
+  window.QA = {player, boss, G, arcs, ribbons, ghosts, decals, parts, puffs, leaves, fgStalks, timeRing, camera, scene, inkCloud, inkPuff,
   step:(dt=.05, n=1)=>{ for(let i=0;i<n;i++){
     const rawDt=dt;
     if(G.hitstop>0){ G.hitstop-=rawDt; dt*=.08; }
     if(G.slowmo>0){ G.slowmo-=rawDt; dt*=.22; }
-    if(G.running){ G.time+=dt; pollKeys(); updatePlayer(dt); updateBoss(dt); updateMinion(dt); updateLancer(dt); }
-    updateParts(dt); updateArcs(dt); updateDecals(dt); updateStepDecals(dt); updateGhosts(dt); updatePuffs(dt);
-  updateShards(dt); updateMist(dt); updateRibbons(dt); updateLeaves(dt);
+    if(G.running){ G.time+=dt; pollKeys(); updatePlayer(dt); updateBoss(dt); }
+    updateParts(dt); updateArcs(dt); updateDecals(dt); updateGhosts(dt); updatePuffs(dt); updateMist(dt); updateRibbons(dt); updateLeaves(dt);
     sfx.tick(dt, windIntensity()); updateCamera(dt); updateHUD(dt); }
     if(!window.QA_norender) renderer.render(scene, camera); },
-  attack:doAttack, dodge:doDodge, heal:doHeal, koi, spawnKoi, prInfo:()=>({prNow, cap:PR_CAP, ema:+prEma.toFixed(1)}), puffCount:()=>puffs.length, st:()=>({ps:player.state, intro:G.intro, stam:player.stam, time:G.time})};
+  attack:doAttack, dodge:doDodge, heal:doHeal, koi, spawnKoi};
 window.QA_norender=false;
 requestAnimationFrame(loop);
   let dt = Math.min(.05, (now-last)/1000);
   last = now;
   const rawDt = dt;
-  // adaptive resolution: hold frame rate on weaker GPUs by stepping the pixel ratio
-  prEma = prEma*.95 + rawDt*1000*.05; prT += rawDt;
-  if(prT>2){
-    prT=0;
-    const fps = 1000/Math.max(prEma,1);
-    if(fps<45 && prNow>1){ prNow=Math.max(1, prNow-.25); renderer.setPixelRatio(prNow); }
-    else if(fps>57 && prNow<PR_CAP){ prNow=Math.min(PR_CAP, prNow+.25); renderer.setPixelRatio(prNow); }
-  }
   if(G.hitstop>0){ G.hitstop-=rawDt; dt*=.08; }
   if(G.slowmo>0){ G.slowmo-=rawDt; dt*=.22; }
   if(G.running){
@@ -3983,11 +2893,8 @@ requestAnimationFrame(loop);
     pollKeys();
     updatePlayer(dt);
     updateBoss(dt);
-    updateMinion(dt);
-    updateLancer(dt);
   }
-  updateParts(dt); updateArcs(dt); updateDecals(dt); updateStepDecals(dt); updateGhosts(dt); updatePuffs(dt);
-  updateShards(dt); updateMist(dt); updateRibbons(dt); updateLeaves(dt);
+  updateParts(dt); updateArcs(dt); updateDecals(dt); updateGhosts(dt); updatePuffs(dt); updateMist(dt); updateRibbons(dt); updateLeaves(dt);
   sfx.tick(dt, windIntensity());
   updateCamera(dt);
   updateHUD(dt);
@@ -3998,17 +2905,16 @@ addEventListener('resize', ()=>{
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 });
-window.QA = {player, boss, minion, lancer, G, arcs, ribbons, ghosts, decals, parts, puffs, leaves, shards, fgStalks, timeRing, camera, scene, inkCloud, inkPuff,
+window.QA = {player, boss, G, arcs, ribbons, ghosts, decals, parts, puffs, leaves, fgStalks, timeRing, camera, scene, inkCloud, inkPuff,
   step:(dt=.05, n=1)=>{ for(let i=0;i<n;i++){
     const rawDt=dt;
     if(G.hitstop>0){ G.hitstop-=rawDt; dt*=.08; }
     if(G.slowmo>0){ G.slowmo-=rawDt; dt*=.22; }
-    if(G.running){ G.time+=dt; pollKeys(); updatePlayer(dt); updateBoss(dt); updateMinion(dt); updateLancer(dt); }
-    updateParts(dt); updateArcs(dt); updateDecals(dt); updateStepDecals(dt); updateGhosts(dt); updatePuffs(dt);
-  updateShards(dt); updateMist(dt); updateRibbons(dt); updateLeaves(dt);
+    if(G.running){ G.time+=dt; pollKeys(); updatePlayer(dt); updateBoss(dt); }
+    updateParts(dt); updateArcs(dt); updateDecals(dt); updateGhosts(dt); updatePuffs(dt); updateMist(dt); updateRibbons(dt); updateLeaves(dt);
     sfx.tick(dt, windIntensity()); updateCamera(dt); updateHUD(dt); }
     if(!window.QA_norender) renderer.render(scene, camera); },
-  attack:doAttack, dodge:doDodge, heal:doHeal, koi, spawnKoi, prInfo:()=>({prNow, cap:PR_CAP, ema:+prEma.toFixed(1)}), puffCount:()=>puffs.length, st:()=>({ps:player.state, intro:G.intro, stam:player.stam, time:G.time})};
+  attack:doAttack, dodge:doDodge, heal:doHeal, koi, spawnKoi};
 window.QA_norender=false;
 loop(performance.now());
 </script>

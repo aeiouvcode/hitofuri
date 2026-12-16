@@ -88,7 +88,9 @@ if('caches' in window){ caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)));
   #endscreen .prompt{margin-top:auto;margin-bottom:8vh;}
   body.prestart #timebox, body.prestart #bossbars, body.prestart #playerhud, body.prestart #touchui{display:none!important;}
   body.endui #timebox, body.endui #bossbars, body.endui #playerhud, body.endui #touchui{display:none!important;}
-  .qtoggle{margin-top:16px;font-size:13px;opacity:.55;letter-spacing:.08em;cursor:pointer;}
+  /* Grow the hit area above and below the label without moving the title stack. */
+  .qtoggle{min-width:44px;min-height:44px;padding-block:13px;margin:3px 0 -13px;
+    font-size:13px;line-height:18px;opacity:.55;letter-spacing:.08em;cursor:pointer;}
   /* a11y: the start/end screens and the brush toggle are focusable, so focus has to be visible */
   #startscreen:focus-visible,#endscreen:focus-visible,#qtoggle:focus-visible{outline:2px solid var(--ink);outline-offset:6px;}
   #qtoggle:focus-visible{outline-offset:3px;}
@@ -189,11 +191,11 @@ if('caches' in window){ caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)));
   <div class="subtitle stag" style="animation-delay:1.15s">A SUMI-E DUEL</div>
   <div class="controls stag" style="--o:.85;animation-delay:1.4s">
     <div class="kbhint"><b>WASD</b> move &nbsp; <b>drag</b> camera</div>
-    <div class="thint"><b>left thumb</b> move &nbsp; <b>right side</b> camera</div>
+    <div class="thint flat"><b>Drag on the left</b> to move &nbsp; <b>on the right</b> to turn</div>
     <div class="kbhint"><b>click / J</b> strike &nbsp; <b>space / shift</b> dodge</div>
     <div class="kbhint"><b>F</b> heal (4 charges)</div>
     <div class="kbhint flat" style="opacity:.75">a last-breath dodge <b>reads</b> a strike - no ring on the ground means the strike is a lie</div>
-    <div class="thint"><b>斬</b> strike &nbsp; <b>避</b> dodge &nbsp; <b>気</b> heal</div>
+    <div class="thint flat">Tap <b>斬</b> to strike &nbsp; <b>避</b> to dodge<br>Tap <b>気</b> to heal (4 charges)</div>
     <div class="thint flat" style="opacity:.75;margin-top:6px">a last-breath dodge <b>reads</b> a strike - no ring means the strike is a lie</div>
   </div>
   <div class="prompt" id="startprompt">- click or press enter to begin -</div>

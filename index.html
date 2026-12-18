@@ -82,7 +82,7 @@ if('caches' in window){ caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)));
     justify-content:center;background:
       radial-gradient(ellipse at 50% 40%, rgba(238,228,198,.80) 0%, rgba(222,208,168,.87) 55%, rgba(190,172,126,.93) 100%);
     transition:opacity .5s;}
-  .screen.hidden{opacity:0;pointer-events:none;}
+  .screen.hidden{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .5s,visibility 0s linear .5s;}
   #endscreen{justify-content:flex-start;padding-top:9vh;}
   #endscreen .kanji-big{flex:none;}
   #endscreen .prompt{margin-top:auto;margin-bottom:8vh;}

@@ -7,7 +7,7 @@ if('serviceWorker' in navigator){ navigator.serviceWorker.getRegistrations().the
 if('caches' in window){ caches.keys().then(ks=>ks.forEach(k=>caches.delete(k))); }
 </script>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ISSEN - 一閃</title>
 <style>
   :root{
@@ -17,8 +17,8 @@ if('caches' in window){ caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)));
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html,body{width:100%;height:100%;overflow:hidden;background:#e7dcc0;}
   body{font-family:Palatino,'Palatino Linotype','Book Antiqua',Georgia,'Times New Roman',serif;
-       color:var(--ink);-webkit-user-select:none;user-select:none;touch-action:none;}
-  #game{position:fixed;inset:0;display:block;}
+       color:var(--ink);-webkit-user-select:none;user-select:none;}
+  #game{position:fixed;inset:0;display:block;touch-action:none;}
   /* ---- aged paper vignette ---- */
   #vignette{position:fixed;inset:0;pointer-events:none;z-index:5;
     background:

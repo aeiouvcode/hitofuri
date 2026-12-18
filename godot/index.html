@@ -2,7 +2,7 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, viewport-fit=cover">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 		<title>HITOFURI - Godot take</title>
 		<style>
 /* u124 onboarding: the stock shell hides its status overlay until the engine script has loaded
@@ -16,10 +16,13 @@ body {
 	background: #e7dcc0;
 	color: #1a150e;
 	overflow: hidden;
-	touch-action: none;
 	-webkit-user-select: none;
 	user-select: none;
 	font-family: Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, 'Times New Roman', serif;
+}
+
+#canvas {
+	touch-action: none;
 }
 #canvas { display: block; }
 /* The canvas is focusable (the Godot export gives it tabindex=0 at runtime) and the ring was
